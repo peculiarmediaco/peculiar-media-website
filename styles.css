@@ -100,22 +100,31 @@ h3 {
   min-height: 82vh;
   display: flex;
   align-items: center;
+  position: relative;
+  isolation: isolate;
   border-bottom: 1px solid var(--line);
+  background: var(--black);
+}
 
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 14%;
+  z-index: -1;
   background:
     linear-gradient(
       90deg,
-      rgba(13, 13, 13, 0.97) 0%,
-      rgba(13, 13, 13, 0.90) 28%,
-      rgba(13, 13, 13, 0.68) 52%,
-      rgba(13, 13, 13, 0.34) 78%,
-      rgba(13, 13, 13, 0.18) 100%
+      #0d0d0d 0%,
+      rgba(13, 13, 13, 0.90) 18%,
+      rgba(13, 13, 13, 0.64) 43%,
+      rgba(13, 13, 13, 0.26) 74%,
+      rgba(13, 13, 13, 0.12) 100%
     ),
-    url("/hero-console.jpeg");
-
+    url("/hero-studio-07c4cb7.webp");
   background-size: cover;
-  background-position: center center;
+  background-position: center, right 63%;
   background-repeat: no-repeat;
+  filter: grayscale(1);
 }
 
 .hero-content {
@@ -454,19 +463,20 @@ footer {
 
   .hero {
     min-height: auto;
+  }
 
-    background:
+  .hero::before {
+    inset: 0;
+    background-image:
       linear-gradient(
         180deg,
         rgba(13, 13, 13, 0.58) 0%,
         rgba(13, 13, 13, 0.80) 45%,
         rgba(13, 13, 13, 0.97) 100%
       ),
-      url("/hero-console.jpeg");
-
-    background-size: cover;
-    background-position: 50% 100%;
-    background-repeat: no-repeat;
+      url("/hero-studio-07c4cb7.webp");
+    background-size: cover, max(122%, 610px) auto;
+    background-position: center, 54% 64%;
   }
 
   .hero-content {

@@ -55,6 +55,8 @@ iframe{display:block;border:0;width:100%;min-height:450px;background:var(--dark)
 .track-artist,.track-note{color:var(--muted);margin-top:5px}
 .track-meta{color:var(--accent);font-size:.84rem;font-weight:700;margin-top:8px}
 .track audio{width:100%;min-width:0}
+.track-links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:.88rem;color:var(--muted)}
+.track-links a:hover,.track-links a:focus-visible{color:var(--white)}
 .track-error{color:var(--muted);font-size:.9rem;margin-top:6px}
 .track-error[hidden]{display:none}
 .about{background:var(--dark);border-block:1px solid var(--line);padding:54px 0}
@@ -184,7 +186,11 @@ const mixes = [
     title: "Good Sport",
     credits: "Mixing & mastering",
     audio: "audio/gunk-lung-good-sport.mp3?v=d4fa313",
-    artwork: "artwork/gunk-lung-good-sport.webp?v=dfdc814"
+    artwork: "artwork/gunk-lung-good-sport.webp?v=dfdc814",
+    links: [
+      { label: "Gunk Lung’s links", href: "https://linktr.ee/gunklungmusic" },
+      { label: "Listen to the EP on Spotify", href: "https://open.spotify.com/album/3SdfKUtojSACSvFxHgYoWt" }
+    ]
   }
 ];
 const mixSection = document.querySelector('#mixes-section');
@@ -228,6 +234,17 @@ for (const mix of mixes) {
   audio.addEventListener('playing',()=>{error.hidden=true;});
   audio.addEventListener('play',()=>{if(activeAudio && activeAudio!==audio) activeAudio.pause();activeAudio=audio;});
   playback.append(audio,error);
+  if (mix.links?.length) {
+    const links = node('div', 'track-links');
+    for (const { label, href } of mix.links) {
+      const link = node('a', '', label);
+      link.href = href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      links.append(link);
+    }
+    playback.append(links);
+  }
   article.append(details,playback);
   mixList.append(article);
 }

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Selected mixing and mastering work by Peculiar Media Co., an independent recording studio in Fort Dodge, Iowa.">
+<title>Mixing Portfolio | Peculiar Media Co.</title>
+<link rel="canonical" href="https://peculiarmediaco.com/portfolio/">
+<meta name="theme-color" content="#0d0d0d">
+<style>
+:root{--black:#0d0d0d;--dark:#151515;--card:#191919;--white:#f2efe6;--muted:#aaa69c;--line:#383838;--accent:#d4743b;--max-width:1180px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:dark}
+body{margin:0;background:var(--black);color:var(--white);font:16px/1.6 Arial,Helvetica,sans-serif}
+a{color:inherit}
+button,input{font:inherit}
+a:focus-visible,button:focus-visible,audio:focus-visible{outline:3px solid var(--accent);outline-offset:5px}
+.wrap{width:min(var(--max-width),calc(100% - 64px));margin:auto}
+header{border-bottom:1px solid var(--line);background:var(--black)}
+.nav{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:13px 0}
+.logo{font-weight:800;letter-spacing:-.035em;text-decoration:none;white-space:nowrap}
+nav{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
+nav a{font-size:.92rem;color:var(--muted);text-decoration:none}
+nav a:hover,nav a[aria-current]{color:var(--white)}
+nav a[aria-current]{border-bottom:2px solid var(--accent)}
+.hero{position:relative;isolation:isolate;border-bottom:1px solid var(--line);background:var(--black)}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0d0d0d 0%,rgba(13,13,13,.97) 25%,rgba(13,13,13,.78) 50%,rgba(13,13,13,.26) 100%),url('/hero-console.jpeg') 72% 47%/cover no-repeat}
+.hero-inner{padding:85px 0 86px;max-width:100%}
+.eyebrow{display:block;color:var(--accent);font-size:.8rem;letter-spacing:.16em;font-weight:800;text-transform:uppercase;margin:0 0 18px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(3.1rem,7.4vw,6.6rem);letter-spacing:-.065em;line-height:.93;text-transform:uppercase;max-width:900px;font-weight:800}
+.hero-copy{font-size:1.17rem;color:var(--muted);max-width:590px;margin:28px 0 30px}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 19px;min-height:49px;border:1px solid var(--white);font-weight:700;text-decoration:none;transition:background .15s,color .15s}
+.btn.primary{background:var(--white);color:var(--black)}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent);color:var(--black)}
+.btn.secondary{background:transparent;color:var(--white)}
+.btn.secondary:hover{background:var(--white);color:var(--black)}
+.section{padding:60px 0 66px}
+.section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin-bottom:27px}
+.section-heading h2{font-size:clamp(2rem,4.2vw,3.55rem);letter-spacing:-.05em;line-height:1.03}
+.section-heading p{color:var(--muted);max-width:400px}
+.feature{border:1px solid var(--line);background:var(--dark);display:grid;grid-template-columns:minmax(240px,.8fr) minmax(0,1.2fr);overflow:hidden}
+.feature-info{padding:34px 32px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.feature-info h3{font-size:clamp(2rem,4.2vw,3.5rem);line-height:1;letter-spacing:-.05em}
+.project-name{color:var(--muted);font-size:1.12rem;margin-top:12px}
+.credits{margin-top:25px;padding-top:20px;border-top:1px solid var(--line)}
+.credits dt{font-weight:700;font-size:.8rem;text-transform:uppercase;color:var(--accent);letter-spacing:.09em}
+.credits dd{margin:4px 0 14px}
+.feature-listen{padding:25px;background:var(--card);border-left:1px solid var(--line);min-width:0}
+iframe{display:block;border:0;width:100%;min-height:450px;background:var(--dark);border-radius:7px}
+.source-link{font-size:.9rem;color:var(--muted);margin:12px 0 0}
+.source-link a:hover{color:var(--white)}
+#mixes-section[hidden]{display:none}
+.track-list{border-top:1px solid var(--line)}
+.track{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,1fr);gap:20px;padding:22px 0;border-bottom:1px solid var(--line);align-items:center}
+.track h3{font-size:1.35rem;line-height:1.25}
+.track-artist,.track-note{color:var(--muted);margin-top:5px}
+.track-meta{color:var(--accent);font-size:.84rem;font-weight:700;margin-top:8px}
+.track audio{width:100%;min-width:0}
+.track-error{color:var(--muted);font-size:.9rem;margin-top:6px}
+.track-error[hidden]{display:none}
+.about{background:var(--dark);border-block:1px solid var(--line);padding:54px 0}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:38px;align-items:center}
+.about h2{font-size:clamp(2.1rem,4vw,3.65rem);line-height:1.05;letter-spacing:-.05em}
+.about p{color:var(--muted);font-size:1.08rem;margin:0 0 23px}
+footer{padding:26px 0;color:var(--muted);font-size:.9rem}
+.footer-flex{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px 22px}
+.footer-links{display:flex;flex-wrap:wrap;gap:20px}
+.footer-links a{text-decoration:none}
+.footer-links a:hover{text-decoration:underline}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:var(--white);color:var(--black);z-index:10;padding:10px}
+@media(max-width:820px){.wrap{width:calc(100% - 40px)}.nav{align-items:flex-start;flex-direction:column;gap:8px;padding:16px 0}nav{gap:6px 18px}.hero-inner{padding:65px 0}.hero:before{background-position:67% center}.feature{grid-template-columns:1fr}.feature-listen{border-left:0;border-top:1px solid var(--line)}.section-heading{align-items:flex-start;flex-direction:column;gap:9px}.about-grid{grid-template-columns:1fr;gap:18px}.track{grid-template-columns:1fr}.section{padding:43px 0}.about{padding:43px 0}}
+@media(max-width:420px){.wrap{width:calc(100% - 30px)}h1{font-size:2.95rem}.hero-inner{padding:54px 0}.feature-info{padding:25px 20px}.feature-listen{padding:14px}nav{gap:5px 14px}nav a{font-size:.84rem}iframe{min-height:450px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<div class="wrap nav">
+<a class="logo" href="/">PECULIAR MEDIA CO.</a>
+<nav aria-label="Main navigation">
+<a href="/field-guide/">Field Guide</a>
+<a href="/#sessions">Sessions</a>
+<a href="/#studio">Studio</a>
+<a aria-current="page" href="/portfolio/">Portfolio</a>
+<a href="/#contact">Contact</a>
+<a href="/troubleshooter/">Studio Troubleshooter</a>
+</nav>
+</div>
+</header>
+<main id="main">
+<section class="hero" aria-labelledby="hero-title">
+<div class="wrap hero-inner">
+<p class="eyebrow">Fort Dodge, Iowa · Mixing &amp; Mastering</p>
+<h1 id="hero-title">Selected<br>mixing work.</h1>
+<p class="hero-copy">Independent music, mixed with the song in mind. I love the energy of emo, punk, indie rock, and music that sounds like people making music.</p>
+<div class="actions">
+<a class="btn primary" href="#selected-work">Listen to the work</a>
+<a class="btn secondary" href="mailto:peculiarmediacompany@gmail.com?subject=Mixing%20inquiry">Let's talk about your music</a>
+</div>
+</div>
+</section>
+<section id="selected-work" class="section wrap" aria-labelledby="work-title">
+<div class="section-heading">
+<h2 id="work-title">On the record.</h2>
+<p>Selected releases and mixes by Peculiar Media Co.</p>
+</div>
+<article class="feature" aria-labelledby="album-title">
+<div class="feature-info">
+<div>
+<p class="eyebrow">Released project · Folk / Acoustic</p>
+<h3 id="album-title">Stadium Dr.</h3>
+<p class="project-name">Stadium Dr. (Live Sessions) [Acoustic Version]</p>
+<dl class="credits">
+<dt>My role</dt><dd>Mixing &amp; mastering</dd>
+<dt>Release</dt><dd>2026 · 8 tracks</dd>
+</dl>
+<p>Start with “River Town” for a taste of the acoustic live-session project.</p>
+</div>
+<div>
+<a class="btn secondary" href="https://music.apple.com/us/album/stadium-dr-live-sessions-acoustic-version/6813525774" target="_blank" rel="noopener noreferrer">Listen on Apple Music</a>
+</div>
+</div>
+<div class="feature-listen">
+<iframe title="Stadium Dr. Live Sessions — Apple Music player" src="https://embed.music.apple.com/us/album/stadium-dr-live-sessions-acoustic-version/6813525774?theme=dark" allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write" height="450" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<p class="source-link">If the player doesn't load, <a href="https://music.apple.com/us/album/stadium-dr-live-sessions-acoustic-version/6813525774" target="_blank" rel="noopener noreferrer">open the official release</a>. Preview and full playback depend on Apple Music.</p>
+</div>
+</article>
+</section>
+<section class="section wrap" id="mixes-section" aria-labelledby="mixes-title" hidden>
+<div class="section-heading"><h2 id="mixes-title">More mixes.</h2></div>
+<div class="track-list" id="mix-list"></div>
+</section>
+<section class="about" aria-labelledby="contact-title">
+<div class="wrap about-grid">
+<h2 id="contact-title">Let's make your<br>record sound like you.</h2>
+<div>
+<p>I’m drawn to music with personality. Whether it was tracked in a bedroom, rehearsal space, or studio, let’s find the best version of <em>your</em> song.</p>
+<div class="actions"><a class="btn primary" href="mailto:peculiarmediacompany@gmail.com?subject=Mixing%20inquiry">Get in touch</a><a class="btn secondary" href="https://linktr.ee/peculiarmediaco" target="_blank" rel="noopener noreferrer">Links &amp; socials</a></div>
+</div>
+</div>
+</section>
+</main>
+<footer><div class="wrap footer-flex"><span>© 2026 Peculiar Media Co. Made somewhere underneath Iowa.</span><div class="footer-links"><a href="/">Home</a><a href="/field-guide/">Free Field Guide</a></div></div></footer>
+<script>
+/*
+  ADDING MUSIC:
+  Only add audio you have permission to stream publicly. Host a finished stereo
+  preview or mix (never multitracks). Example object, NOT a published example:
+  {
+    artist: "Artist name", title: "Song name", genre: "Midwest emo",
+    credits: "Mixing", type: "Independent showcase mix",
+    note: "Original artist credited; mixed by Peculiar Media Co.",
+    audio: "audio/artist-song.mp3"
+  }
+  Put MP3 files in portfolio/audio/ and add one object per track below.
+  type can be "Released work", "Independent showcase mix", or another accurate label.
+  Browser audio is streamable but not DRM-protected; hiding the download button
+  does not prevent a visitor from saving a copy.
+*/
+const mixes = [
+  // Add approved audio here.
+];
+const mixSection = document.querySelector('#mixes-section');
+const mixList = document.querySelector('#mix-list');
+let activeAudio = null;
+const node = (tag, className, value) => {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (value) el.textContent = value;
+  return el;
+};
+for (const mix of mixes) {
+  if (!mix.title || !mix.artist || !mix.audio) continue;
+  const article = node('article','track');
+  const details = node('div','track-details');
+  details.append(node('h3','',mix.title), node('p','track-artist',mix.artist));
+  details.append(node('p','track-meta',[mix.genre,mix.credits,mix.type].filter(Boolean).join(' · ')));
+  if (mix.note) details.append(node('p','track-note',mix.note));
+  const playback = node('div','track-playback');
+  const audio = document.createElement('audio');
+  audio.controls = true;
+  audio.preload = 'none';
+  audio.setAttribute('controlslist','nodownload noplaybackrate');
+  audio.setAttribute('aria-label','Listen to '+mix.title+' by '+mix.artist);
+  audio.src = mix.audio;
+  const error = node('p','track-error','This audio could not be loaded. Please try again later.');
+  error.hidden = true;
+  audio.addEventListener('error',()=>{error.hidden=false;});
+  audio.addEventListener('playing',()=>{error.hidden=true;});
+  audio.addEventListener('play',()=>{if(activeAudio && activeAudio!==audio) activeAudio.pause();activeAudio=audio;});
+  playback.append(audio,error);
+  article.append(details,playback);
+  mixList.append(article);
+}
+if(mixList.children.length) mixSection.hidden = false;
+</script>
+</body>
+</html>
+

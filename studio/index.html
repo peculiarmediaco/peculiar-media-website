@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Meet Christian and take a look around Peculiar Media Co., an independent recording and mixing studio in Fort Dodge, Iowa.">
+  <title>The Studio | Peculiar Media Co.</title>
+  <link rel="canonical" href="https://peculiarmediaco.com/studio/">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/site-header.css?v=menu-left">
+  <script src="/site-header.js" defer></script>
+  <link rel="icon" type="image/png" sizes="192x192" href="/peculiar-media-favicon.png">
+  <style>
+    .studio-page .studio-intro,
+    .studio-page .studio-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(28px, 6vw, 88px);
+      align-items: center;
+      padding-block: clamp(44px, 8vw, 108px);
+    }
+
+    .studio-page .studio-intro {
+      grid-template-areas: "intro portrait";
+    }
+
+    .studio-intro-copy { grid-area: intro; }
+    .studio-portrait { grid-area: portrait; }
+
+    .studio-page h1 {
+      font-size: clamp(3.4rem, 7.5vw, 7rem);
+      line-height: .92;
+      letter-spacing: -.06em;
+      margin: 0 0 25px;
+    }
+
+    .studio-page h2 {
+      font-size: clamp(2.1rem, 4.4vw, 3.65rem);
+      line-height: 1.04;
+      margin: 0 0 18px;
+    }
+
+    .studio-page p:not(.eyebrow) {
+      font-size: clamp(1rem, 1.8vw, 1.14rem);
+      color: var(--muted);
+      max-width: 59ch;
+    }
+
+    .studio-page .studio-copy p:last-child { margin-bottom: 0; }
+
+    .studio-page figure {
+      margin: 0;
+      overflow: hidden;
+      background: var(--card);
+    }
+
+    .studio-page figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 5 / 4;
+      object-fit: cover;
+      filter: grayscale(1);
+    }
+
+    .studio-page .studio-portrait img {
+      aspect-ratio: 4 / 3;
+      object-position: 50% 56%;
+    }
+
+    .studio-page .studio-room img { object-position: 50% 61%; }
+    .studio-page .studio-console img { object-position: 60% 55%; }
+    .studio-page .studio-monitor img { object-position: 40% 51%; }
+
+    .studio-chapter { border-top: 1px solid var(--line); }
+    .studio-chapter:nth-of-type(odd) { background: var(--dark); }
+
+    .studio-page .studio-cta {
+      border-top: 1px solid var(--line);
+      padding-block: clamp(48px, 7vw, 92px);
+    }
+
+    .studio-page .studio-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 800px) {
+      .studio-page .studio-intro,
+      .studio-page .studio-pair {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 25px;
+        padding-block: 36px 44px;
+      }
+
+      .studio-page .studio-intro {
+        grid-template-areas: "portrait" "intro";
+        padding-top: 0;
+      }
+
+      .studio-page .studio-portrait img { aspect-ratio: 5 / 3; }
+      .studio-page figure img { aspect-ratio: 4 / 3; }
+    }
+  </style>
+</head>
+<body>
+<header class="site-header">
+  <div class="nav">
+    <a class="logo" href="/">PECULIAR MEDIA CO.</a>
+    <button class="nav-toggle" type="button" aria-label="Menu"
+            aria-expanded="false" aria-controls="site-navigation">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </button>
+    <nav id="site-navigation" aria-label="Main navigation">
+      <a href="/">Home</a>
+      <a href="/field-guide/">Field Guide</a>
+      <a href="/portfolio/">Portfolio</a>
+      <a href="/#sessions">Sessions</a>
+      <a href="/studio/" aria-current="page">Studio</a>
+      <a href="/troubleshooter/">Studio Troubleshooter</a>
+      <a href="/songwriting-challenge/">Songwriting Challenge</a>
+      <a href="/mix-reference/">Mix Reference Library</a>
+      <a href="/#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+  <main class="studio-page">
+    <section class="container studio-intro" aria-labelledby="studio-title">
+      <figure class="studio-portrait">
+        <img src="/hero-console.jpeg" alt="Christian sitting at the mixing console" width="4096" height="4095" fetchpriority="high">
+      </figure>
+      <div class="studio-intro-copy studio-copy">
+        <p class="eyebrow">FORT DODGE, IOWA</p>
+        <h1 id="studio-title">Hey, I’m Christian.</h1>
+        <p>I run Peculiar Media Co. out of my basement in Fort Dodge, Iowa. I record bands, mix records, and share the stuff I wish somebody had shown me when I started.</p>
+      </div>
+    </section>
+
+    <section class="studio-chapter" aria-labelledby="room-title">
+      <div class="container studio-pair">
+        <div class="studio-copy">
+          <h2 id="room-title">The basement studio.</h2>
+          <p>There’s a live room on one side of the glass and a control room on the other. I’ve built a lot of it myself, from the studio window to the panels over the kit. There’s usually something I’m still working on, but the whole point is to get people in here making music.</p>
+        </div>
+        <figure class="studio-room">
+          <img src="/hero-studio-07c4cb7.webp" alt="The control room with the mix desk and a window into the live room" width="1152" height="1536" loading="lazy" decoding="async">
+        </figure>
+      </div>
+    </section>
+
+    <section class="studio-chapter" aria-labelledby="approach-title">
+      <div class="container studio-pair">
+        <figure class="studio-console">
+          <img src="/studio/console-and-headphones.webp" alt="Headphones resting on the Mackie mixing console" width="1152" height="1536" loading="lazy" decoding="async">
+        </figure>
+        <div class="studio-copy">
+          <h2 id="approach-title">I want it to sound like you.</h2>
+          <p>I love Midwest emo, punk, and indie rock, especially when you can hear the people playing. In a session, that might mean getting the band in a room together. In a mix, it might mean leaving in the guitar noise because the part feels better with it.</p>
+          <p>Sometimes the old Mackie is the right tool. Sometimes it’s a plug-in. I’m happy to use whatever gets the song where it needs to go.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="studio-chapter" aria-labelledby="goals-title">
+      <div class="container studio-pair">
+        <div class="studio-copy">
+          <h2 id="goals-title">What I’m working toward.</h2>
+          <p>I want to make more records with independent bands around Iowa and keep doing live sessions in the basement. I also want to keep building the free <a href="/field-guide/">Field Guide</a> and sharing what actually works in this room, including the stuff I had to try twice.</p>
+        </div>
+        <figure class="studio-monitor">
+          <img src="/studio/control-room-monitor.webp" alt="A studio monitor beside the live-room window and mixing desk" width="1152" height="1536" loading="lazy" decoding="async">
+        </figure>
+      </div>
+    </section>
+
+    <section class="studio-cta" aria-labelledby="studio-contact">
+      <div class="container">
+        <h2 id="studio-contact">Got something you’re working on?</h2>
+        <p>Send me a demo or tell me what you have in mind.</p>
+        <div class="studio-actions">
+          <a class="button primary" href="/#contact">Get in touch</a>
+          <a class="button secondary" href="/portfolio/">Hear my work</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 Peculiar Media Co.</span>
+      <span>Made somewhere underneath Iowa.</span>
+    </div>
+  </footer>
+</body>
+</html>

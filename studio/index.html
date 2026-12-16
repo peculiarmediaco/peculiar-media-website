@@ -103,6 +103,22 @@
       .studio-page .studio-portrait img { aspect-ratio: 5 / 3; }
       .studio-page figure img { aspect-ratio: 4 / 3; }
     }
+    .studio-page .studio-room-pair {
+      grid-template-columns: minmax(0, 1fr);
+      gap: clamp(24px, 4vw, 44px);
+    }
+
+    .studio-room-photos {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(12px, 2vw, 24px);
+    }
+
+    .studio-page .studio-live-room img { object-position: 50% 47%; }
+
+    @media (max-width: 600px) {
+      .studio-room-photos { grid-template-columns: minmax(0, 1fr); }
+    }
   </style>
 </head>
 <body>
@@ -142,14 +158,19 @@
     </section>
 
     <section class="studio-chapter" aria-labelledby="room-title">
-      <div class="container studio-pair">
+      <div class="container studio-pair studio-room-pair">
         <div class="studio-copy">
           <h2 id="room-title">The basement studio.</h2>
           <p>There’s a live room on one side of the glass and a control room on the other. I’ve built a lot of it myself, from the studio window to the panels over the kit. There’s usually something I’m still working on, but the whole point is to get people in here making music.</p>
         </div>
-        <figure class="studio-room">
-          <img src="/hero-studio-07c4cb7.webp" alt="The control room with the mix desk and a window into the live room" width="1152" height="1536" loading="lazy" decoding="async">
-        </figure>
+        <div class="studio-room-photos">
+          <figure class="studio-room">
+            <img src="/hero-studio-07c4cb7.webp" alt="The control room with the mix desk and a window into the live room" width="1152" height="1536" loading="lazy" decoding="async">
+          </figure>
+          <figure class="studio-live-room">
+            <img src="/studio/live-room.webp" alt="Drum kit, guitars, and microphones set up in the basement live room" width="1152" height="1536" loading="lazy" decoding="async">
+          </figure>
+        </div>
       </div>
     </section>
 
@@ -170,7 +191,7 @@
       <div class="container studio-pair">
         <div class="studio-copy">
           <h2 id="goals-title">What I’m working toward.</h2>
-          <p>I want to make more records with independent bands around Iowa and keep doing live sessions in the basement. I also want to keep building the free <a href="/field-guide/">Field Guide</a> and sharing what actually works in this room, including the stuff I had to try twice.</p>
+          <p>I want to make more records with independent bands in Iowa and around the world, and keep doing live sessions in the basement. I also want to keep building the free <a href="/field-guide/">Field Guide</a> and sharing what actually works in this room, including the stuff I had to try twice.</p>
         </div>
         <figure class="studio-monitor">
           <img src="/studio/control-room-monitor.webp" alt="A studio monitor beside the live-room window and mixing desk" width="1152" height="1536" loading="lazy" decoding="async">

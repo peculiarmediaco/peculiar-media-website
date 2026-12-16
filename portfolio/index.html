@@ -50,9 +50,6 @@ h1{font-size:clamp(3.1rem,7.4vw,6.6rem);letter-spacing:-.065em;line-height:.93;t
 .feature-listen{padding:25px;background:var(--card);border-left:1px solid var(--line);min-width:0}
 iframe{display:block;border:0;width:100%;min-height:450px;background:var(--dark);border-radius:7px}
 .video-player{aspect-ratio:16/9;height:auto;min-height:0}
-.album-player{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
-.album-player summary{cursor:pointer;color:var(--white);font-size:.95rem;font-weight:bold}
-.album-player iframe{margin-top:14px}
 .source-link{font-size:.9rem;color:var(--muted);margin:12px 0 0}
 .source-link a:hover{color:var(--white)}
 #mixes-section[hidden]{display:none}
@@ -128,19 +125,34 @@ footer{padding:26px 0;color:var(--muted);font-size:.9rem}
 </div>
 </div>
 <div class="feature-listen">
-<iframe class="video-player" title="Stadium Dr. — River Town | Live at Peculiar Media Studio" src="https://www.youtube-nocookie.com/embed/nzrNHw0xU0g" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-<p class="source-link">“River Town” — Live at Peculiar Media Studio · <a href="https://www.youtube.com/watch?v=nzrNHw0xU0g" target="_blank" rel="noopener noreferrer">Watch on YouTube</a></p>
-<details class="album-player">
-<summary>Full album player (Apple Music)</summary>
 <iframe title="Stadium Dr. Live Sessions — Apple Music player" src="https://embed.music.apple.com/us/album/stadium-dr-live-sessions-acoustic-version/6813525774?theme=dark" allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write" height="450" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
 <p class="source-link">If the player doesn't load, <a href="https://music.apple.com/us/album/stadium-dr-live-sessions-acoustic-version/6813525774" target="_blank" rel="noopener noreferrer">open the official release</a>. Preview and full playback depend on Apple Music.</p>
-</details>
 </div>
 </article>
 </section>
 <section class="section wrap" id="mixes-section" aria-labelledby="mixes-title" hidden>
 <div class="section-heading"><h2 id="mixes-title">More mixes.</h2></div>
 <div class="track-list" id="mix-list"></div>
+</section>
+<section class="section wrap" id="live-sessions" aria-labelledby="live-sessions-title">
+<div class="section-heading">
+<h2 id="live-sessions-title">Live sessions.</h2>
+</div>
+<article class="feature" aria-labelledby="river-town-title">
+<div class="feature-info">
+<div>
+<p class="eyebrow">Stadium Dr. · Folk / Acoustic</p>
+<h3 id="river-town-title">River Town</h3>
+<p class="project-name">Live at Peculiar Media Studio</p>
+</div>
+<div>
+<a class="btn secondary" href="https://www.youtube.com/watch?v=nzrNHw0xU0g" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
+</div>
+</div>
+<div class="feature-listen">
+<iframe class="video-player" title="Stadium Dr. — River Town | Live at Peculiar Media Studio" src="https://www.youtube-nocookie.com/embed/nzrNHw0xU0g" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</div>
+</article>
 </section>
 <section class="about" aria-labelledby="contact-title">
 <div class="wrap about-grid">

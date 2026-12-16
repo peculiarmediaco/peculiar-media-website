@@ -28,7 +28,8 @@
 .site-header nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 26px;
+  justify-content: flex-end;
+  gap: 6px 18px;
 }
 
 .site-header nav a {
@@ -48,7 +49,12 @@
   text-underline-offset: 0.35em;
 }
 
-.site-header a:focus-visible {
+.site-header .nav-toggle {
+  display: none;
+}
+
+.site-header a:focus-visible,
+.site-header .nav-toggle:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
@@ -65,20 +71,64 @@
   }
 
   .site-header .nav {
+    flex-wrap: wrap;
+    min-height: 64px;
+    gap: 0 12px;
+    padding: 9px 0;
+  }
+
+  .site-header[data-menu-ready] .nav-toggle {
+    display: inline-flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 7px;
-    padding: 14px 0;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--white);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .nav-toggle span {
+    display: block;
+    width: 19px;
+    height: 2px;
+    background: currentColor;
+  }
+
+  .nav-toggle[aria-expanded="true"] span:first-child {
+    transform: translateY(6px) rotate(45deg);
+  }
+
+  .nav-toggle[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .nav-toggle[aria-expanded="true"] span:last-child {
+    transform: translateY(-6px) rotate(-45deg);
   }
 
   .site-header nav {
-    gap: 2px 18px;
+    flex: 0 0 100%;
+    display: grid;
+    gap: 0;
+    margin-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+
+  .site-header[data-menu-ready] .nav-toggle[aria-expanded="false"] + nav {
+    display: none;
   }
 
   .site-header nav a {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    min-height: 34px;
+    min-height: 44px;
+    padding: 6px 8px;
   }
 }
 

@@ -32,7 +32,8 @@
   >
 
   <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/site-header.css">
+  <link rel="stylesheet" href="/site-header.css?v=menu">
+  <script src="/site-header.js" defer></script>
   <link rel="icon" type="image/png" sizes="192x192" href="/peculiar-media-favicon.png">
 </head>
 
@@ -41,16 +42,24 @@
 
 <header class="site-header">
   <div class="nav">
-
-  <a href="/" class="logo">
-    PECULIAR MEDIA CO.
-  </a>
-
-  <nav>
-    <a href="/">Home</a>
-    <a href="/field-guide/">Field Guide</a>
-    <a href="/troubleshooter/">Troubleshooter</a>
-  </nav>
+    <a class="logo" href="/">PECULIAR MEDIA CO.</a>
+    <button class="nav-toggle" type="button" aria-label="Menu"
+            aria-expanded="false" aria-controls="site-navigation">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </button>
+    <nav id="site-navigation" aria-label="Main navigation">
+      <a href="/">Home</a>
+      <a href="/field-guide/">Field Guide</a>
+      <a href="/portfolio/">Portfolio</a>
+      <a href="/#sessions">Sessions</a>
+      <a href="/#studio">Studio</a>
+      <a href="/troubleshooter/">Studio Troubleshooter</a>
+      <a href="/songwriting-challenge/" aria-current="page">Songwriting Challenge</a>
+      <a href="/mix-reference/">Mix Reference Library</a>
+      <a href="/#contact">Contact</a>
+    </nav>
   </div>
 </header>
 

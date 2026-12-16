@@ -115,6 +115,8 @@
   .site-header nav {
     flex: 0 0 100%;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
     gap: 0;
     margin-top: 8px;
     border-top: 1px solid var(--line);
@@ -128,7 +130,7 @@
     display: flex;
     align-items: center;
     min-height: 44px;
-    padding: 6px 8px;
+    padding: 6px 0;
   }
 }
 

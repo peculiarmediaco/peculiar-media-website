@@ -49,6 +49,8 @@ iframe{display:block;border:0;width:100%;min-height:450px;background:var(--dark)
 #mixes-section[hidden]{display:none}
 .track-list{border-top:1px solid var(--line)}
 .track{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,1fr);gap:20px;padding:22px 0;border-bottom:1px solid var(--line);align-items:center}
+.track-details{display:flex;align-items:center;gap:16px;min-width:0}
+.track-artwork{width:96px;height:96px;flex:none;object-fit:cover;border:1px solid var(--line);border-radius:4px}
 .track h3{font-size:1.35rem;line-height:1.25}
 .track-artist,.track-note{color:var(--muted);margin-top:5px}
 .track-meta{color:var(--accent);font-size:.84rem;font-weight:700;margin-top:8px}
@@ -168,7 +170,8 @@ footer{padding:26px 0;color:var(--muted);font-size:.9rem}
     artist: "Artist name", title: "Song name", genre: "Midwest emo",
     credits: "Mixing", type: "Independent showcase mix",
     note: "Original artist credited; mixed by Peculiar Media Co.",
-    audio: "audio/artist-song.mp3"
+    audio: "audio/artist-song.mp3",
+    artwork: "artwork/artist-song.webp"
   }
   Put MP3 files in portfolio/audio/ and add one object per track below.
   type can be "Released work", "Independent showcase mix", or another accurate label.
@@ -176,7 +179,13 @@ footer{padding:26px 0;color:var(--muted);font-size:.9rem}
   does not prevent a visitor from saving a copy.
 */
 const mixes = [
-  // Add approved audio here.
+  {
+    artist: "Gunk Lung",
+    title: "Good Sport",
+    credits: "Mixing & mastering",
+    audio: "audio/gunk-lung-good-sport.mp3",
+    artwork: "artwork/gunk-lung-good-sport.webp"
+  }
 ];
 const mixSection = document.querySelector('#mixes-section');
 const mixList = document.querySelector('#mix-list');
@@ -191,9 +200,21 @@ for (const mix of mixes) {
   if (!mix.title || !mix.artist || !mix.audio) continue;
   const article = node('article','track');
   const details = node('div','track-details');
-  details.append(node('h3','',mix.title), node('p','track-artist',mix.artist));
-  details.append(node('p','track-meta',[mix.genre,mix.credits,mix.type].filter(Boolean).join(' · ')));
-  if (mix.note) details.append(node('p','track-note',mix.note));
+  const info = node('div','track-info');
+  if (mix.artwork) {
+    const artwork = node('img','track-artwork');
+    artwork.src = mix.artwork;
+    artwork.alt = '';
+    artwork.width = 96;
+    artwork.height = 96;
+    artwork.loading = 'lazy';
+    artwork.decoding = 'async';
+    details.append(artwork);
+  }
+  details.append(info);
+  info.append(node('h3','',mix.title), node('p','track-artist',mix.artist));
+  info.append(node('p','track-meta',[mix.genre,mix.credits,mix.type].filter(Boolean).join(' · ')));
+  if (mix.note) info.append(node('p','track-note',mix.note));
   const playback = node('div','track-playback');
   const audio = document.createElement('audio');
   audio.controls = true;

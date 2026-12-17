@@ -7,10 +7,10 @@
 <title>Ear Training Lab | Peculiar Media Co.</title>
 <link rel="stylesheet" href="/styles.css?v=studio-mobile">
 <link rel="stylesheet" href="/site-header.css?v=menu-left">
-<link rel="stylesheet" href="./lab.css?v=all-exercises-7">
+<link rel="stylesheet" href="./lab.css?v=five-band-8">
 <link rel="icon" type="image/png" sizes="192x192" href="/peculiar-media-favicon.png">
 <script src="/site-header.js" defer></script>
-<script src="./lab.js?v=all-exercises-7" defer></script>
+<script src="./lab.js?v=five-band-8" defer></script>
 </head>
 <body>
 <header class="site-header">
@@ -94,26 +94,36 @@
     </div>
   </section>
   <section id="eq" class="instrument" aria-labelledby="eq-heading" hidden>
-    <div class="instrument-head"><div><h2 id="eq-heading">EQ playground.</h2><p>Shape a generated signal and hear what each control does.</p></div>
+    <div class="instrument-head"><div><h2 id="eq-heading">EQ playground.</h2><p>Shape a generated signal using five independent EQ bands.</p></div>
     <label class="setting">SOURCE<select id="source"><option value="pink">Pink noise</option><option value="white">White noise</option><option value="harmonic">Harmonic tone</option></select></label></div>
     <div class="eq-grid">
       <div class="scope-side eq-scope-side">
       <div class="eq-display">
         <div class="readout"><span>FILTER RESPONSE / dB</span><span id="eq-state"><i class="lamp"></i> STANDBY</span></div>
-        <svg id="eq-graph" viewBox="0 0 560 270" role="img" aria-label="Equalizer frequency response graph"><g id="graph-grid"></g><path id="eq-line" fill="none" stroke="var(--signal)" stroke-width="2.7" stroke-linejoin="round"/><circle id="eq-marker" r="4" fill="var(--signal)"/></svg>
+        <svg id="eq-graph" viewBox="0 0 560 270" role="img" aria-label="Equalizer frequency response graph"><g id="graph-grid"></g><path id="eq-line" fill="none" stroke="var(--signal)" stroke-width="2.7" stroke-linejoin="round"/><g id="eq-markers"></g></svg>
         <div class="readout"><span>20 Hz — 20 kHz</span><span id="filter-status">FILTER ACTIVE</span></div>
-        <p class="micro" id="graph-desc">The graph shows the filter's calculated response, not the spectrum of the source.</p>
+        <p class="micro" id="graph-desc">The graph shows the combined filter response, not the spectrum of the source.</p>
       </div>
         <button id="play-eq" class="lab-btn primary full" type="button">▷ PLAY SIGNAL</button>
+        <p id="eq-headroom" class="micro" hidden></p>
       </div>
       <div class="eq-controls">
-        <label class="setting">FILTER TYPE<select id="filter"><option value="peaking">Bell</option><option value="highpass">High-pass</option><option value="lowpass">Low-pass</option><option value="lowshelf">Low shelf</option><option value="highshelf">High shelf</option></select></label>
+        <div class="eq-band-bank" role="group" aria-label="Select EQ band">
+          <button id="eq-band-0" type="button" aria-pressed="false" class="eq-band-key"></button>
+          <button id="eq-band-1" type="button" aria-pressed="true" class="eq-band-key"></button>
+          <button id="eq-band-2" type="button" aria-pressed="false" class="eq-band-key"></button>
+          <button id="eq-band-3" type="button" aria-pressed="false" class="eq-band-key"></button>
+          <button id="eq-band-4" type="button" aria-pressed="false" class="eq-band-key"></button>
+        </div>
+        <div class="eq-band-heading"><strong id="eq-selected-name">BAND 1</strong><button id="eq-band-enable" class="lab-btn" type="button" role="switch" aria-checked="true">BAND ON</button></div>
+        <label class="setting" id="eq-type-wrap">FILTER TYPE<select id="filter"><option value="peaking">Bell</option><option value="lowshelf">Low shelf</option><option value="highshelf">High shelf</option></select></label>
+        <p id="eq-cut-note" class="micro" hidden>12 dB/octave cut. Adjust the cutoff frequency.</p>
         <div class="knob-bank" id="knob-bank"></div>
         <div class="switch-row">
           <button id="bypass" class="lab-btn switch" type="button" role="switch" aria-checked="false">BYPASS</button>
           <button id="reset-eq" class="lab-btn" type="button">Reset EQ</button>
         </div>
-        <p class="micro">Drag knobs up/down (Shift for fine adjustment), use arrow keys, or type a value. Double-click a knob to reset it.</p>
+        <p class="micro">Select a band to edit its knobs. Adjusting a knob enables that band. Drag up/down, use arrow keys, or enter a value. Double-click to reset.</p>
       </div>
     </div>
   </section>

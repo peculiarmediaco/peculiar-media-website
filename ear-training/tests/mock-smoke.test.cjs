@@ -15,12 +15,16 @@ class E{
  focus(){document.activeElement=this}
 }
 const dom=Object.fromEntries(ids.map(id=>[id,new E()]));dom.volume.value='30';dom.difficulty.value='beginner';dom.source.value='pink';dom.filter.value='peaking';dom['lab-intro'].querySelector=()=>new E();for(const id of ['match','gain','pan','interval'])dom[id+'-difficulty'].value='beginner';dom['match-source'].value='pink';dom['match-band'].value='0';
-const document={...new E(),getElementById:id=>dom[id],createElement:()=>new E(),createElementNS:()=>new E(),addEventListener(){}};
+const docEvents={};
+const document={...new E(),hidden:false,getElementById:id=>dom[id],createElement:()=>new E(),createElementNS:()=>new E(),addEventListener(k,f){(docEvents[k]??=[]).push(f);}};
+const dialog=dom['lab-feedback-dialog'];dialog.open=false;dialog.showModal=()=>{dialog.open=true};dialog.close=()=>{dialog.open=false};
 const log=[],filters=[],panners=[];const param=(v=0)=>({value:v,setValueAtTime(v){this.value=v},linearRampToValueAtTime(v){this.value=v;this.peak=Math.max(this.peak||0,v)},setTargetAtTime(v){this.value=v},cancelScheduledValues(){},cancelAndHoldAtTime(){}});
 class N{constructor(type){this.type=type;this.gain=param();this.Q=param(1);this.frequency=param(350);}connect(n){this.connected=n;return n}disconnect(){}start(t){this.startTime=t;log.push(this)}stop(t){this.stopTime=t}getFrequencyResponse(f,m,p){for(let i=0;i<f.length;i++){const a=Math.pow(10,this.gain.value/40),r=f[i]/this.frequency.value,q=this.Q.value,base=(1-r*r)**2,b=(r/q)**2;m[i]=this.type==='peaking'?Math.sqrt((base+b*a*a)/(base+b/(a*a))):Math.pow(10,this.gain.value/20);}}}
 class C{constructor(){this.sampleRate=48000;this.state='running';this.currentTime=1;this.destination=new N('destination')}createGain(){return new N('gain')}createOscillator(){return new N('osc')}createBiquadFilter(){const f=new N('filter');filters.push(f);return f}createBufferSource(){return new N('buffer')}createStereoPanner(){const n=new N('panner');n.pan=param(0);panners.push(n);return n}createBuffer(ch,len){const data=new Float32Array(len);return{getChannelData:()=>data}}}
 const saved=new Map();let queue=[];function flush(){let work=queue;queue=[];for(const f of work)f(0)}
-const winEvents={};const env={document,window:{AudioContext:C,OfflineAudioContext:C,location:{hash:''},scrollTo(){},addEventListener(k,f){winEvents[k]=f;}},localStorage:{getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)},requestAnimationFrame:f=>(queue.push(f),queue.length),cancelAnimationFrame(){},matchMedia:()=>({matches:true}),performance:{now:()=>0},setTimeout:f=>f(),console,Float32Array,Math,Number,Error};
+let clock=0,wall=2000000000000;const session=new Map(),intervals=[];
+const store=m=>({getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)});
+const winEvents={},winHandlers={};const env={document,window:{AudioContext:C,OfflineAudioContext:C,location:{hash:''},scrollTo(){},addEventListener(k,f){(winHandlers[k]??=[]).push(f);winEvents[k]=e=>winHandlers[k].forEach(fn=>fn(e));},setInterval:f=>intervals.push(f),localStorage:store(saved),sessionStorage:store(session)},localStorage:{getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)},requestAnimationFrame:f=>(queue.push(f),queue.length),cancelAnimationFrame(){},matchMedia:()=>({matches:true}),performance:{now:()=>clock},Date:{now:()=>wall},setTimeout:f=>f(),console,Float32Array,Math,Number,Error};
 vm.runInNewContext(js,env);flush();
 (async()=>{assert.equal(dom.launcher.hidden,false);assert.equal(dom.quiz.hidden,true);assert.equal(dom.eq.hidden,true);env.window.location.hash='#frequency';winEvents.hashchange();assert.equal(dom.launcher.hidden,true);assert.equal(dom.quiz.hidden,false);assert.equal(dom.eq.hidden,true);for(const [mode,seconds] of [['beginner',3],['intermediate',2],['advanced',1]]){dom.difficulty.value=mode;await dom.difficulty.fire('change');let prior=null;for(let i=0;i<10;i++){assert.equal(dom.answers.children.length,3);assert.equal(new Set(dom.answers.children.map(b=>b.dataset.frequency)).size,3);await dom['play-tone'].fire('click');const osc=log.at(-1);assert.equal(osc.type,'sine');assert(Math.abs(osc.stopTime-osc.startTime-seconds)<.01);assert.notEqual(osc.frequency.value,prior);prior=osc.frequency.value;await dom.answers.children.find(b=>b.dataset.frequency===prior).fire('click');assert.match(dom.feedback.textContent,/Correct/);await dom.next.fire('click');}assert.equal(saved.get('pmc-ear-best-'+mode),'10');}dom.difficulty.value='legendary';await dom.difficulty.fire('change');
 assert.equal(dom['legendary-controls'].hidden,false);assert.equal(dom.answers.hidden,true);assert.equal(dom['legendary-submit'].disabled,true);
@@ -80,5 +84,25 @@ for(const [mode,count] of [['beginner',3],['intermediate',4],['advanced',5],['le
  }assert.equal(saved.get('pmc-ear-best-interval-'+mode),'10');
 }
 env.window.location.hash='#lab-menu';winEvents.hashchange();assert.equal(dom.launcher.hidden,false);
+// Feedback timing: simulate a foreground clock in 500 ms ticks.
+const advance=ms=>{for(let i=0;i<ms;i+=500){clock+=500;wall+=500;intervals.forEach(fn=>fn());}};
+const duration=()=>Number(session.get('pmc-lab-feedback-elapsed-v1'));
+const visible=hidden=>{document.hidden=hidden;for(const fn of docEvents.visibilitychange)fn();};
+advance(30000);assert.equal(duration(),0);assert(!dialog.open);
+await navigate('#frequency','quiz');advance(120000);assert.equal(duration(),120000);assert(!dialog.open);
+visible(true);advance(300000);assert.equal(duration(),120000);assert(!dialog.open);visible(false);
+env.window.location.hash='#lab-menu';winEvents.hashchange();advance(30000);assert.equal(duration(),120000);
+await navigate('#eq-playground','eq');advance(179000);assert.equal(duration(),299000);assert(!dialog.open);
+await dom['play-eq'].fire('click');advance(10000);assert.equal(duration(),300000);assert(!dialog.open);
+await dom['stop-all'].fire('click');await navigate('#frequency','quiz');
+await dom['restart'].fire('click');await dom['play-tone'].fire('click');await dom['stop-all'].fire('click');
+advance(3000);assert(!dialog.open,'do not interrupt an unanswered quiz');
+await dom['answers'].children[0].fire('click');advance(2000);assert(dialog.open);
+assert.equal(duration(),0);assert(+saved.get('pmc-lab-feedback-shown-v1')>0);
+await dom['lab-feedback-close'].fire('click');assert(!dialog.open);advance(600000);assert(!dialog.open);assert.equal(duration(),0);
+assert(html.includes('mailto:peculiarmediacompany@gmail.com?subject=Ear%20Training%20Lab%20Feedback'));
+assert(html.includes('https://ko-fi.com/peculiarmediaco'));
+console.log('PASS: feedback timer, foreground only, cross-tool time, launcher pause, audio and unanswered quiz deferral, close and suppression.');
 console.log('PASS: EQ match 3 modes, gain 4 modes, pan 4 modes, interval 40 rounds/questions and playback scheduling, six routes.');
 console.log('PASS: HTML IDs, 40 randomized quiz questions including Legendary, all durations, scoring, persistence, source generation, filter switches, graph calls, bypass, reset, stop (mocked DOM and audio API).');})().catch(e=>{console.error(e);process.exitCode=1});
+

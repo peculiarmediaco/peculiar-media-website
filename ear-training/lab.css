@@ -153,3 +153,25 @@
 #eq-headroom { color:var(--muted); }
 #eq-cut-note { margin:0 0 3px; }
 @media(max-width:360px){ .eq-band-bank{gap:3px} .eq-band-key{font-size:.62rem!important;padding:5px 2px;} }
+
+
+/* Optional feedback invitation, styled to match the lab's instrument panels. */
+.lab-feedback-dialog {
+  box-sizing:border-box; position:fixed; inset:0; margin:auto; width:min(460px,calc(100% - 32px));
+  max-height:calc(100% - 32px); max-height:calc(100dvh - 32px); overflow:auto;
+  padding:30px 28px 24px; background:var(--panel); color:var(--ink);
+  border:2px solid var(--ink); box-shadow:0 0 0 1px var(--face-shadow), 6px 6px 0 #171713;
+  font-family:var(--instrument-text); text-align:center;
+}
+.lab-feedback-dialog:not([open]) {display:none}
+.lab-feedback-dialog::backdrop {background:rgba(15,15,13,.72)}
+.lab-feedback-dialog h2 {font-family:var(--instrument-title); font-size:clamp(1.65rem,5vw,2.2rem); line-height:1.12; letter-spacing:-.055em; margin:12px 0 18px}
+.lab-feedback-dialog p {font-size:.92rem; line-height:1.5; margin:0 0 14px}
+.lab-feedback-dialog .feedback-brand {font-size:.72rem; letter-spacing:.1em; font-weight:700; color:var(--accent-ink); margin:0 26px}
+.lab-feedback-dialog .feedback-close {position:absolute; right:7px; top:7px; width:44px; height:44px; background:transparent; border:0; color:var(--ink); font-size:28px; line-height:1}
+.lab-feedback-dialog .feedback-link {display:flex; align-items:center; justify-content:center; text-decoration:none; width:100%; box-sizing:border-box; margin:0; font-size:1rem}
+.lab-feedback-dialog .feedback-support {border-top:1px dashed #817b6f; padding-top:17px; margin-top:20px}
+.lab-feedback-dialog .feedback-support p {font-size:.84rem; color:#514d44}
+.lab-feedback-dialog .feedback-signoff {font-size:.72rem; color:#514d44; margin:19px 0 0}
+.lab-feedback-dialog a:focus-visible {outline:3px solid #93431c; outline-offset:4px}
+@media(max-width:420px){.lab-feedback-dialog{padding:28px 19px 21px}}

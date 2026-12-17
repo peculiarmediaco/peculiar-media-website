@@ -11,18 +11,20 @@ const modes = {
  advanced:{seconds:1,sets:[[160,200,250],[315,400,500],[500,630,800],[800,1000,1250],[1250,1600,2000],[2000,2500,3150],[3150,4000,5000]]},
  legendary:{seconds:.5}
 };
-let context, master, active=null, token=0, scopeFrame=0, noiseBuffers={};
+let context, master, active=null, token=0, scopeFrame=0, noiseBuffers={}, pendingAudio=0;
 const Context=window.AudioContext||window.webkitAudioContext;
 const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
 function audioError(e){$('audio-error').hidden=false;$('audio-error').textContent='Audio could not start. Try a current browser and tap Play again.';console.warn(e);}
 function setVolume(){const v=+$('volume').value/100;$('volume-value').textContent=Math.round(v*100)+'%';if(master)master.gain.setTargetAtTime(v*.12,context.currentTime,.025);}
 $('volume').addEventListener('input',setVolume);
 async function ready(){
+ pendingAudio++;try{
  if(!Context)throw Error('Web Audio unavailable');
  if(!context){context=new Context();master=context.createGain();master.gain.value=+$('volume').value/100*.12;master.connect(context.destination);}
  if(context.state!=='running')await context.resume();
  if(context.state!=='running')throw Error('Audio context suspended');
  $('audio-error').hidden=true;
+ }finally{pendingAudio--;}
 }
 function uiStopped(){
  cancelAnimationFrame(scopeFrame);$('trace').setAttribute('d','M0 80 H400');
@@ -405,4 +407,59 @@ function showRoute(moveFocus=false){
 $('lab-intro').querySelector('h1').setAttribute('tabindex','-1');
 window.addEventListener('hashchange',()=>showRoute(true));
 showRoute();
+
+// Count only foreground time inside a tool, not on the launcher or elsewhere on the site.
+function initFeedback(){
+ const dialog=$('lab-feedback-dialog');
+ if(typeof dialog.showModal!=='function')return;
+ const delay=5*60*1000,cooldown=30*24*60*60*1000;
+ const elapsedKey='pmc-lab-feedback-elapsed-v1',shownKey='pmc-lab-feedback-shown-v1';
+ const read=(kind,key)=>{try{return Math.max(0,Number(window[kind].getItem(key))||0);}catch{return 0;}};
+ const write=(kind,key,value)=>{try{window[kind].setItem(key,String(value));}catch{}};
+ let elapsed=Math.min(delay,read('sessionStorage',elapsedKey)),shownHere=false,last=performance.now(),lastInput=last;
+ let counting=Boolean(routes[window.location.hash])&&!document.hidden;
+ const pointers=new Set();
+ const interaction=()=>{lastInput=performance.now();};
+ const save=()=>write('sessionStorage',elapsedKey,elapsed);
+ function accumulate(){
+  const now=performance.now();
+  // Limit elapsed deltas so a suspended tab/device cannot count its sleep time.
+  if(counting)elapsed=Math.min(delay,elapsed+Math.min(1500,Math.max(0,now-last)));
+  last=now;counting=Boolean(routes[window.location.hash])&&!document.hidden;
+  save();
+ }
+ function suppressed(){
+  const shown=read('localStorage',shownKey);
+  return shownHere||(shown>0&&Date.now()-shown<cooldown);
+ }
+ function safeMoment(){
+  const route=routes[window.location.hash];
+  if(!route||active||pendingAudio||pointers.size||performance.now()-lastInput<1500)return false;
+  if(route==='quiz')return finished||answered||!heard;
+  if(route==='eq')return true;
+  const s=exercises[route];return !!s&&(s.finished||s.answered||(!s.heard&&!s.listens.size));
+ }
+ function tick(){
+  if(suppressed()){if(elapsed){elapsed=0;save();}last=performance.now();return;}
+  accumulate();
+  if(!counting||elapsed<delay||!safeMoment()||dialog.open)return;
+  try{dialog.showModal();}catch{return;}
+  shownHere=true;write('localStorage',shownKey,Date.now());elapsed=0;save();
+ }
+ function close(){if(dialog.open)dialog.close();}
+ $('lab-feedback-close').addEventListener('click',close);
+ $('lab-feedback-email').addEventListener('click',close);
+ $('lab-feedback-support').addEventListener('click',close);
+ document.addEventListener('pointerdown',e=>{pointers.add(e.pointerId);interaction();},true);
+ for(const type of ['pointerup','pointercancel'])window.addEventListener(type,e=>{pointers.delete(e.pointerId);interaction();},true);
+ for(const type of ['keydown','input','wheel','click'])document.addEventListener(type,interaction,true);
+ window.addEventListener('blur',()=>{pointers.clear();interaction();});
+ document.addEventListener('visibilitychange',()=>{accumulate();pointers.clear();interaction();});
+ window.addEventListener('hashchange',()=>{accumulate();interaction();close();});
+ window.addEventListener('pagehide',()=>{accumulate();counting=false;});
+ window.addEventListener('pageshow',()=>{last=performance.now();counting=Boolean(routes[window.location.hash])&&!document.hidden;});
+ window.setInterval(tick,500);
+}
+initFeedback();
 })();
+

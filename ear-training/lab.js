@@ -8,7 +8,8 @@ const shuffle = a => {a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(
 const modes = {
  beginner:{seconds:3,sets:[[100,400,1600],[125,500,2000],[250,1000,4000],[160,630,2500],[200,800,3150],[315,1250,5000],[400,1600,6300]]},
  intermediate:{seconds:2,sets:[[125,250,500],[250,500,1000],[500,1000,2000],[1000,2000,4000],[160,315,630],[630,1250,2500],[1600,3150,6300]]},
- advanced:{seconds:1,sets:[[160,200,250],[315,400,500],[500,630,800],[800,1000,1250],[1250,1600,2000],[2000,2500,3150],[3150,4000,5000]]}
+ advanced:{seconds:1,sets:[[160,200,250],[315,400,500],[500,630,800],[800,1000,1250],[1250,1600,2000],[2000,2500,3150],[3150,4000,5000]]},
+ legendary:{seconds:.5}
 };
 let context, master, active=null, token=0, scopeFrame=0, noiseBuffers={};
 const Context=window.AudioContext||window.webkitAudioContext;
@@ -45,16 +46,28 @@ function scope(){
  function draw(t){if(active?.kind!=='tone')return;let d='';for(let x=0;x<=400;x+=3){const y=80+41*Math.sin(x/400*Math.PI*8-(reduced?0:t/160));d+=(x?'L':'M')+x+' '+y.toFixed(2)+' ';}$('trace').setAttribute('d',d);if(!reduced)scopeFrame=requestAnimationFrame(draw);}
  draw(performance.now());
 }
+const legendaryMin=60,legendaryMax=8000,legendaryTolerance=.10;
+const legendaryFrequency=position=>Math.round(legendaryMin*Math.pow(legendaryMax/legendaryMin,clamp(position,0,1000)/1000));
+const legendaryError=(guess,target)=>(guess-target)/target;
+function readLegendary(){
+ const guess=legendaryFrequency(+$('legendary-slider').value);
+ $('legendary-value').textContent=guess.toLocaleString('en-US')+' Hz';
+ $('legendary-slider').setAttribute('aria-valuetext',guess.toLocaleString('en-US')+' Hz');
+ return guess;
+}
 let difficulty='beginner',questions=[],index=0,score=0,answered=false,heard=false,finished=false;
 function best(){try{const v=localStorage.getItem('pmc-ear-best-'+difficulty);return v===null?'—':v+'/10';}catch{return '—';}}
 function saveBest(){try{const key='pmc-ear-best-'+difficulty;localStorage.setItem(key,String(Math.max(score,Number(localStorage.getItem(key)||0))));}catch{}}
 function round(){
  stop();difficulty=$('difficulty').value;index=0;score=0;finished=false;questions=[];
- for(let i=0;i<10;i++){const options=random(modes[difficulty].sets);const correct=random(options.filter(f=>f!==questions.at(-1)?.correct));questions.push({correct,options:shuffle(options)});}
+ for(let i=0;i<10;i++){if(difficulty==='legendary'){let correct;do{correct=legendaryFrequency(Math.random()*1000);}while(questions.some(q=>q.correct===correct));questions.push({correct,options:[]});}else{const options=random(modes[difficulty].sets);const correct=random(options.filter(f=>f!==questions.at(-1)?.correct));questions.push({correct,options:shuffle(options)});}}
  show();
 }
 function show(){
  answered=false;heard=false;$('question-count').textContent=String(index+1).padStart(2,'0')+' / 10';$('score').textContent=score;$('best').textContent=best();$('scope-freq').textContent='???';$('prompt').textContent='What frequency do you hear?';$('feedback').textContent='Play the tone when you’re ready.';$('next').disabled=true;$('next').textContent=index===9?'Finish round →':'Next question →';$('play-tone').disabled=false;
+ const legendary=difficulty==='legendary';
+ $('answers').hidden=legendary;$('legendary-controls').hidden=!legendary;
+ $('legendary-slider').value='500';readLegendary();$('legendary-slider').disabled=true;$('legendary-submit').disabled=true;
  $('answers').replaceChildren();for(const f of questions[index].options){const b=document.createElement('button');b.className='answer';b.type='button';b.textContent=fmt(f);b.disabled=true;b.dataset.frequency=f;b.addEventListener('click',()=>answer(f));$('answers').append(b);}
 }
 async function playTone(){
@@ -62,17 +75,23 @@ async function playTone(){
  stop();const ticket=token;
  try{await ready();if(ticket!==token)return;
  const t=context.currentTime,d=modes[difficulty].seconds,osc=context.createOscillator(),fade=context.createGain();osc.type='sine';osc.frequency.value=questions[index].correct;fade.gain.setValueAtTime(0,t);fade.gain.linearRampToValueAtTime(.50,t+.045);fade.gain.setValueAtTime(.50,t+d-.055);fade.gain.linearRampToValueAtTime(0,t+d);osc.connect(fade).connect(master);
- const entry=makePlayback('tone',[osc],[osc,fade],fade);osc.onended=()=>{if(active===entry){active=null;uiStopped();}osc.disconnect();fade.disconnect();};osc.start(t);osc.stop(t+d+.005);$('play-tone').textContent='■ STOP TONE';scope();heard=true;if(!answered)for(const b of $('answers').children)b.disabled=false;
+ const entry=makePlayback('tone',[osc],[osc,fade],fade);osc.onended=()=>{if(active===entry){active=null;uiStopped();}osc.disconnect();fade.disconnect();};osc.start(t);osc.stop(t+d+.005);$('play-tone').textContent='■ STOP TONE';scope();heard=true;if(!answered){for(const b of $('answers').children)b.disabled=false;if(difficulty==='legendary'){$('legendary-slider').disabled=false;$('legendary-submit').disabled=false;}}
  }catch(e){stop();audioError(e);}
 }
 function answer(f){
- if(answered||!heard||finished)return;answered=true;stop();const correct=questions[index].correct,ok=f===correct;if(ok)score++;
- $('score').textContent=score;$('scope-freq').textContent=fmt(correct);$('feedback').textContent=ok?'Correct! That was '+fmt(correct)+'.':'Not quite. That was '+fmt(correct)+'.';
+ if(answered||!heard||finished)return;answered=true;stop();const correct=questions[index].correct,legendary=difficulty==='legendary',error=legendaryError(f,correct),ok=legendary?Math.abs(f-correct)<=correct*legendaryTolerance+1e-9:f===correct;if(ok)score++;
+ $('score').textContent=score;$('scope-freq').textContent=legendary?correct.toLocaleString('en-US')+' Hz':fmt(correct);
+ if(legendary){
+  $('legendary-slider').disabled=true;$('legendary-submit').disabled=true;
+  const pct=(Math.abs(error)*100).toFixed(1),direction=error>0?'high':error<0?'low':'';
+  $('feedback').textContent=(ok?'Correct! ':'Not quite. ')+'Target: '+correct.toLocaleString('en-US')+' Hz. Your guess: '+f.toLocaleString('en-US')+' Hz — '+(direction?pct+'% too '+direction:'exact match')+'.';
+ }else $('feedback').textContent=ok?'Correct! That was '+fmt(correct)+'.':'Not quite. That was '+fmt(correct)+'.';
  for(const b of $('answers').children){b.disabled=true;if(+b.dataset.frequency===correct)b.classList.add('correct');else if(+b.dataset.frequency===f)b.classList.add('wrong');}
  $('next').disabled=false;$('next').focus();
 }
+$('legendary-slider').addEventListener('input',readLegendary);$('legendary-submit').addEventListener('click',()=>{if(difficulty==='legendary')answer(readLegendary());});
 $('play-tone').addEventListener('click',playTone);$('difficulty').addEventListener('change',round);$('restart').addEventListener('click',round);
-$('next').addEventListener('click',()=>{if(!answered)return;stop();if(index===9){finished=true;saveBest();$('best').textContent=best();$('prompt').textContent='Round complete — '+score+'/10';$('feedback').textContent='Keep listening. Every round is a new set of questions.';$('answers').replaceChildren();$('next').disabled=true;$('play-tone').disabled=true;$('restart').focus();return;}index++;show();$('play-tone').focus();});
+$('next').addEventListener('click',()=>{if(!answered)return;stop();if(index===9){finished=true;saveBest();$('best').textContent=best();$('prompt').textContent='Round complete — '+score+'/10';$('feedback').textContent='Keep listening. Every round is a new set of questions.';$('answers').replaceChildren();$('legendary-controls').hidden=true;$('next').disabled=true;$('play-tone').disabled=true;$('restart').focus();return;}index++;show();$('play-tone').focus();});
 round();
 // EQ: actual Web Audio biquad response, computed independently of the live audio context.
 const configs={frequency:{label:'FREQ.',unit:'Hz',min:20,max:18000,initial:500,step:1,log:true},gain:{label:'GAIN',unit:'dB',min:-12,max:12,initial:0,step:.1},q:{label:'Q',unit:'Q',min:.3,max:8,initial:1.4,step:.01,log:true}};

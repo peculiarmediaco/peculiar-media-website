@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Train your ears with generated test tones and an interactive parametric EQ. Free from Peculiar Media Co.">
+<title>Ear Training Lab | Peculiar Media Co.</title>
+<link rel="stylesheet" href="/styles.css?v=studio-mobile">
+<link rel="stylesheet" href="/site-header.css?v=menu-left">
+<link rel="stylesheet" href="./lab.css">
+<link rel="icon" type="image/png" sizes="192x192" href="/peculiar-media-favicon.png">
+<script src="/site-header.js" defer></script>
+<script src="./lab.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="nav">
+    <a class="logo" href="/">PECULIAR MEDIA CO.</a>
+    <button class="nav-toggle" type="button" aria-label="Menu"
+            aria-expanded="false" aria-controls="site-navigation">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </button>
+    <nav id="site-navigation" aria-label="Main navigation">
+      <a href="/">Home</a>
+      <a href="/field-guide/">Field Guide</a>
+      <a href="/portfolio/">Portfolio</a>
+      <a href="/#sessions">Sessions</a>
+      <a href="/studio/">Studio</a>
+      <a href="/troubleshooter/">Studio Troubleshooter</a>
+      <a href="/songwriting-challenge/">Songwriting Challenge</a>
+      <a href="/mix-reference/">Mix Reference Library</a>
+      <a href="/ear-training/" aria-current="page">Ear Training Lab</a>
+      <a href="/#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<main class="lab container" id="lab">
+  <div class="lab-intro">
+    <div><p class="eyebrow">PECULIAR MEDIA CO. / FREE STUDIO TOOLS</p>
+    <h1>EAR TRAINING<br>LAB<span>.</span></h1>
+    <p class="intro-copy">Trust your ears. Turn some knobs. See what happens.</p></div>
+    <svg class="schematic" viewBox="0 0 240 116" role="img" aria-label="Illustrated oscillator feeding an equalizer">
+      <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 56 L24 56 M74 56 L99 56 L99 27 L126 27 M99 56 L99 88 L126 88 M168 27 L193 27 L193 56 L229 56 M168 88 L193 88 L193 56"/>
+        <path d="M25 31 Q50 29 74 32 L75 80 L24 81 Z M31 56 Q40 36 49 56 T67 56"/>
+        <path d="M126 12 L168 13 L169 42 L125 43 Z M126 73 L168 72 L169 103 L125 102 Z"/>
+        <path d="M132 33 L141 21 L151 33 L162 20 M132 94 L141 82 L151 94 L162 81"/>
+        <circle cx="99" cy="56" r="2.7" fill="currentColor"/><circle cx="193" cy="56" r="2.7" fill="currentColor"/>
+        <path d="M229 56 L222 51 M229 56 L222 61"/>
+      </g>
+      <g fill="currentColor" font-family="monospace" font-size="10"><text x="25" y="95">OSC.</text><text x="125" y="9">FILTER</text><text x="202" y="46">OUT</text></g>
+    </svg>
+  </div>
+  <div class="lab-safety">
+    <div><strong>Before you listen:</strong> Start with your device volume low. Headphones or capable speakers recommended. Never turn up quiet test tones excessively.</div>
+    <label class="level-label">OUTPUT <input id="volume" type="range" min="0" max="100" value="30" aria-label="Lab output level"> <output id="volume-value" for="volume">30%</output></label>
+    <button class="lab-btn stop" id="stop-all" type="button">■ STOP AUDIO</button>
+  </div>
+  <div class="tool-nav" role="tablist" aria-label="Ear training tools">
+    <button type="button" role="tab" id="quiz-tab" aria-selected="true" aria-controls="quiz" tabindex="0"><span>01 /</span> Name that frequency</button>
+    <button type="button" role="tab" id="eq-tab" aria-selected="false" aria-controls="eq" tabindex="-1"><span>02 /</span> EQ playground</button>
+  </div>
+  <p id="audio-error" role="alert" hidden></p>
+  <noscript>Enable JavaScript to use the audio tools.</noscript>
+  <section id="quiz" class="instrument" role="tabpanel" aria-labelledby="quiz-tab">
+    <div class="instrument-head"><div><h2>Name that frequency.</h2><p>Listen to a sine wave and select its frequency.</p></div>
+    <label class="setting">DIFFICULTY<select id="difficulty"><option value="beginner">Beginner · 3 sec</option><option value="intermediate">Intermediate · 2 sec</option><option value="advanced">Advanced · 1 sec</option></select></label></div>
+    <div class="quiz-grid">
+      <div class="scope-side">
+        <div class="scope">
+          <div class="readout"><span>OSCILLATOR / SINE</span><span id="signal-state"><i class="lamp"></i> STANDBY</span></div>
+          <svg id="scope-svg" viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true">
+            <defs><pattern id="scope-grid" width="25" height="20" patternUnits="userSpaceOnUse"><path d="M25 0H0V20" fill="none" stroke="currentColor" opacity=".16"/></pattern><clipPath id="scope-clip"><rect width="400" height="160"/></clipPath></defs>
+            <rect width="400" height="160" fill="url(#scope-grid)"/><path d="M0 80H400 M200 0V160" stroke="currentColor" opacity=".35" stroke-dasharray="4 4"/>
+            <path id="trace" fill="none" stroke="var(--signal)" stroke-width="2.5" stroke-linecap="round" clip-path="url(#scope-clip)" d="M0 80 H400"/>
+          </svg>
+          <div class="readout"><span>FREQ: <span id="scope-freq">???</span></span><span>DISPLAY: SIMULATED</span></div>
+        </div>
+        <button id="play-tone" class="lab-btn primary full" type="button">▷ PLAY TEST TONE</button>
+        <p class="micro">Replay as often as you need. The animation won't give away the answer.</p>
+      </div>
+      <div class="answer-side">
+        <div class="score-strip"><span>QUESTION <strong id="question-count">01 / 10</strong></span><span>SCORE <strong id="score">0</strong></span><span>BEST <strong id="best">—</strong></span></div>
+        <p class="prompt" id="prompt">What frequency do you hear?</p>
+        <div id="answers" class="answers" aria-label="Answer choices"></div>
+        <p id="feedback" class="feedback" role="status" aria-live="polite">Play the tone when you're ready.</p>
+        <div class="actions"><button id="next" class="lab-btn primary" type="button" disabled>Next question →</button><button id="restart" class="lab-btn" type="button">Restart round</button></div>
+      </div>
+    </div>
+  </section>
+  <section id="eq" class="instrument" role="tabpanel" aria-labelledby="eq-tab" hidden>
+    <div class="instrument-head"><div><h2>EQ playground.</h2><p>Shape a generated signal and hear what each control does.</p></div>
+    <label class="setting">SOURCE<select id="source"><option value="pink">Pink noise</option><option value="white">White noise</option><option value="harmonic">Harmonic tone</option></select></label></div>
+    <div class="eq-grid">
+      <div class="eq-display">
+        <div class="readout"><span>FILTER RESPONSE / dB</span><span id="eq-state"><i class="lamp"></i> STANDBY</span></div>
+        <svg id="eq-graph" viewBox="0 0 560 270" role="img" aria-label="Equalizer frequency response graph"><g id="graph-grid"></g><path id="eq-line" fill="none" stroke="var(--signal)" stroke-width="2.7" stroke-linejoin="round"/><circle id="eq-marker" r="4" fill="var(--signal)"/></svg>
+        <div class="readout"><span>20 Hz — 20 kHz</span><span id="filter-status">FILTER ACTIVE</span></div>
+        <p class="micro" id="graph-desc">The graph shows the filter's calculated response, not the spectrum of the source.</p>
+      </div>
+      <div class="eq-controls">
+        <label class="setting">FILTER TYPE<select id="filter"><option value="peaking">Bell</option><option value="highpass">High-pass</option><option value="lowpass">Low-pass</option><option value="lowshelf">Low shelf</option><option value="highshelf">High shelf</option></select></label>
+        <div class="knob-bank" id="knob-bank"></div>
+        <div class="switch-row">
+          <button id="bypass" class="switch" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 66 34" aria-hidden="true"><path d="M2 3 L63 2 L64 31 L3 32Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17" cy="17" r="10" fill="none" stroke="currentColor"/><g class="lever"><path d="M17 17 L43 8 L48 13 L22 23Z" fill="var(--panel)" stroke="currentColor" stroke-width="1.6"/><path d="M39 10l4 6M35 12l4 5" stroke="currentColor"/></g></svg> BYPASS</button>
+          <button id="reset-eq" class="lab-btn" type="button">Reset EQ</button>
+        </div>
+        <button id="play-eq" class="lab-btn primary full" type="button">▷ PLAY SIGNAL</button>
+        <p class="micro">Drag knobs up/down (Shift for fine adjustment), use arrow keys, or type a value. Double-click a knob to reset it.</p>
+      </div>
+    </div>
+  </section>
+  <p class="lab-note">All audio is generated in your browser. No samples, accounts or downloads required. Synthetic sounds help train specific listening skills; they're not a substitute for listening to real mixes.</p>
+</main>
+<footer><div class="container footer-inner"><span>© 2026 Peculiar Media Co.</span><span>Make music. Have fun. Share what works.</span></div></footer>
+</body></html>

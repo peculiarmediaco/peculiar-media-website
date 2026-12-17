@@ -98,11 +98,21 @@ $('next').addEventListener('click',()=>{if(!answered)return;stop();if(index===9)
 round();
 // EQ: actual Web Audio biquad response, computed independently of the live audio context.
 const configs={frequency:{label:'FREQ.',unit:'Hz',min:20,max:18000,initial:500,step:1,log:true},gain:{label:'GAIN',unit:'dB',min:-12,max:12,initial:0,step:.1},q:{label:'Q',unit:'Q',min:.3,max:8,initial:1.4,step:.01,log:true}};
-let values={frequency:500,gain:0,q:1.4},bypassed=false,graphFilter,graphContext;const knobs={};let raf=0;
-function ratio(k,v){const c=configs[k];return c.log?Math.log(v/c.min)/Math.log(c.max/c.min):(v-c.min)/(c.max-c.min);}
-function fromRatio(k,r){const c=configs[k];r=clamp(r,0,1);return c.log?c.min*Math.pow(c.max/c.min,r):c.min+(c.max-c.min)*r;}
+const eqDefaults=()=>[
+ {name:'LOW CUT',type:'highpass',frequency:80,gain:0,q:Math.SQRT1_2,enabled:false},
+ {name:'BAND 1',type:'peaking',frequency:200,gain:0,q:1.4,enabled:true},
+ {name:'BAND 2',type:'peaking',frequency:1000,gain:0,q:1.4,enabled:true},
+ {name:'BAND 3',type:'peaking',frequency:5000,gain:0,q:1.4,enabled:true},
+ {name:'HIGH CUT',type:'lowpass',frequency:12000,gain:0,q:Math.SQRT1_2,enabled:false}
+];
+let eqBands=eqDefaults(),eqSelected=1,bypassed=false,graphFilters=[],graphContext;const knobs={};let raf=0;
+const selectedBand=()=>eqBands[eqSelected];
+const isCut=b=>b.type==='highpass'||b.type==='lowpass';
+const bandConfig=k=>k==='frequency'?{...configs.frequency,initial:eqDefaults()[eqSelected].frequency}:configs[k];
+function ratio(k,v){const c=bandConfig(k);return c.log?Math.log(v/c.min)/Math.log(c.max/c.min):(v-c.min)/(c.max-c.min);}
+function fromRatio(k,r){const c=bandConfig(k);r=clamp(r,0,1);return c.log?c.min*Math.pow(c.max/c.min,r):c.min+(c.max-c.min)*r;}
 function display(k,v){return k==='frequency'?Math.round(v).toString():v.toFixed(k==='gain'?1:2);}
-function controlEnabled(k){const type=$('filter').value;return k==='frequency'||(k==='gain'?['peaking','lowshelf','highshelf'].includes(type):['peaking','lowpass','highpass'].includes(type));}
+function controlEnabled(k){const b=selectedBand();return k==='frequency'||(k==='gain'?!isCut(b):b.type==='peaking');}
 function knobGraphic(k){
  let ticks='',ridges='';
  for(let j=0;j<=10;j++){const a=(-135+j*27)*Math.PI/180,s=Math.sin(a),c=Math.cos(a),r=j%5===0?46:48;ticks+='<path d="M'+(60+43*s)+' '+(58-43*c)+' L'+(60+r*s)+' '+(58-r*c)+'" stroke-width="'+(j%5===0?1.8:1.05)+'"/>';}
@@ -113,37 +123,57 @@ for(const [k,c] of Object.entries(configs)){
  const wrapper=document.createElement('div');wrapper.className='knob-unit';wrapper.innerHTML='<label for="num-'+k+'">'+c.label+'</label><div class="knob" role="slider" tabindex="0" aria-label="'+(k==='q'?'Q bandwidth':k==='gain'?'Gain':'Frequency')+'" aria-valuemin="'+c.min+'" aria-valuemax="'+c.max+'">'+knobGraphic(k)+'</div><input class="knob-num" id="num-'+k+'" type="number" aria-label="'+c.label+' exact value" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" inputmode="decimal"><span class="unit">'+c.unit+'</span>';
  $('knob-bank').append(wrapper);const knob=wrapper.querySelector('.knob'),input=wrapper.querySelector('input'),needle=wrapper.querySelector('.needle');knobs[k]={knob,input,needle};
  let drag=null;
- knob.addEventListener('pointerdown',e=>{if(!controlEnabled(k)||e.button!==0)return;e.preventDefault();knob.focus();knob.setPointerCapture(e.pointerId);drag={id:e.pointerId,y:e.clientY,r:ratio(k,values[k])};});
+ knob.addEventListener('pointerdown',e=>{if(!controlEnabled(k)||e.button!==0)return;e.preventDefault();knob.focus();knob.setPointerCapture(e.pointerId);drag={id:e.pointerId,y:e.clientY,r:ratio(k,selectedBand()[k])};});
  knob.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const delta=drag.y-e.clientY;drag.y=e.clientY;drag.r=clamp(drag.r+delta/(e.shiftKey?1300:150),0,1);setValue(k,fromRatio(k,drag.r));});
  for(const event of ['pointerup','pointercancel','lostpointercapture'])knob.addEventListener(event,()=>{drag=null;});
- knob.addEventListener('dblclick',()=>{if(controlEnabled(k))setValue(k,c.initial);});
- knob.addEventListener('wheel',e=>{if(document.activeElement!==knob||!controlEnabled(k))return;e.preventDefault();setValue(k,fromRatio(k,ratio(k,values[k])-Math.sign(e.deltaY)*(e.shiftKey?.005:.025)));},{passive:false});
- knob.addEventListener('keydown',e=>{if(!controlEnabled(k))return;const dir=['ArrowUp','ArrowRight'].includes(e.key)?1:['ArrowDown','ArrowLeft'].includes(e.key)?-1:0;if(dir){e.preventDefault();setValue(k,fromRatio(k,ratio(k,values[k])+dir*(e.shiftKey?.005:.025)));}else if(e.key==='Home'||e.key==='End'){e.preventDefault();setValue(k,e.key==='Home'?c.min:c.max);}});
+ knob.addEventListener('dblclick',()=>{if(controlEnabled(k))setValue(k,bandConfig(k).initial);});
+ knob.addEventListener('wheel',e=>{if(document.activeElement!==knob||!controlEnabled(k))return;e.preventDefault();setValue(k,fromRatio(k,ratio(k,selectedBand()[k])-Math.sign(e.deltaY)*(e.shiftKey?.005:.025)));},{passive:false});
+ knob.addEventListener('keydown',e=>{if(!controlEnabled(k))return;const dir=['ArrowUp','ArrowRight'].includes(e.key)?1:['ArrowDown','ArrowLeft'].includes(e.key)?-1:0;if(dir){e.preventDefault();setValue(k,fromRatio(k,ratio(k,selectedBand()[k])+dir*(e.shiftKey?.005:.025)));}else if(e.key==='Home'||e.key==='End'){e.preventDefault();setValue(k,e.key==='Home'?c.min:c.max);}});
  input.addEventListener('change',()=>{if(input.value.trim()&&Number.isFinite(+input.value))setValue(k,+input.value);else syncKnobs();});
 }
-function syncKnobs(){for(const [k,{knob,input,needle}] of Object.entries(knobs)){const v=values[k],enabled=controlEnabled(k);needle.setAttribute('transform','rotate('+(-135+270*ratio(k,v))+' 60 58)');knob.setAttribute('aria-valuenow',v);knob.setAttribute('aria-valuetext',display(k,v)+' '+configs[k].unit);knob.setAttribute('aria-disabled',String(!enabled));knob.tabIndex=enabled?0:-1;input.disabled=!enabled;input.value=display(k,v);}}
-function setValue(k,v){const c=configs[k];values[k]=clamp(Math.round(clamp(v,c.min,c.max)/c.step)*c.step,c.min,c.max);syncKnobs();updateEQ();}
+function syncKnobs(){
+ const b=selectedBand(),cut=isCut(b);
+ $('eq-selected-name').textContent=b.name;$('eq-type-wrap').hidden=cut;$('eq-cut-note').hidden=!cut;
+ if(!cut)$('filter').value=b.type;
+ $('eq-band-enable').setAttribute('aria-checked',String(b.enabled));$('eq-band-enable').textContent=b.enabled?'BAND ON':'BAND OFF';
+ for(let i=0;i<eqBands.length;i++){const key=$('eq-band-'+i),band=eqBands[i];key.setAttribute('aria-pressed',String(i===eqSelected));key.textContent=band.name+'\n'+fmt(band.frequency)+'\n'+(band.enabled?(isCut(band)?'ON':(band.gain>=0?'+':'')+display('gain',band.gain)+' dB'):'OFF');if(band.enabled)key.classList.remove('band-off');else key.classList.add('band-off');}
+ for(const [k,{knob,input,needle}] of Object.entries(knobs)){const v=b[k],enabled=controlEnabled(k);needle.setAttribute('transform','rotate('+(-135+270*ratio(k,v))+' 60 58)');knob.setAttribute('aria-valuenow',v);knob.setAttribute('aria-valuetext',display(k,v)+' '+configs[k].unit);knob.setAttribute('aria-disabled',String(!enabled));knob.tabIndex=enabled?0:-1;input.disabled=!enabled;input.value=display(k,v);}
+}
+function setValue(k,v){if(!controlEnabled(k))return;const c=bandConfig(k),band=selectedBand();band[k]=clamp(Math.round(clamp(v,c.min,c.max)/c.step)*c.step,c.min,c.max);band.enabled=true;syncKnobs();updateEQ();}
 const ns='http://www.w3.org/2000/svg',left=46,right=549,top=15,bottom=235;
 const X=f=>left+(right-left)*Math.log10(f/20)/3;
 const Y=db=>top+(bottom-top)*(24-clamp(db,-36,24))/60;
 function svgEl(tag,attrs,text){const el=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));if(text!==undefined)el.textContent=text;return el;}
 for(const db of [24,12,6,0,-6,-12,-24,-36]){$('graph-grid').append(svgEl('line',{x1:left,x2:right,y1:Y(db),y2:Y(db),stroke:'currentColor',opacity:db===0?.6:.22,'stroke-dasharray':db===0?'':'3 4'}),svgEl('text',{x:left-8,y:Y(db)+4,'text-anchor':'end',fill:'currentColor','font-size':12,'font-family':'monospace'},db>0?'+'+db:db));}
 for(const f of [20,50,100,200,500,1000,2000,5000,10000,20000]){$('graph-grid').append(svgEl('line',{x1:X(f),x2:X(f),y1:top,y2:bottom,stroke:'currentColor',opacity:.23}),svgEl('text',{x:X(f),y:bottom+17,'text-anchor':f===20?'start':f===20000?'end':'middle',fill:'currentColor','font-size':12,'font-family':'monospace'},f>=1000?f/1000+'k':f));}
-function setFilter(node,live){const type=$('filter').value;node.type=type;const set=(param,v)=>live?param.setTargetAtTime(v,context.currentTime,.018):param.value=v;set(node.frequency,Math.min(values.frequency,(live?context.sampleRate:graphContext.sampleRate)*.49));set(node.gain,values.gain);set(node.Q,['lowpass','highpass'].includes(type)?20*Math.log10(values.q):values.q);}
+function setFilter(node,band,live=false){
+ if(node.type!==band.type)node.type=band.type;
+ const sr=live?context.sampleRate:graphContext.sampleRate;
+ const set=(param,v)=>live?param.setTargetAtTime(v,context.currentTime,.018):param.value=v;
+ set(node.frequency,Math.min(band.frequency,sr*.49));set(node.gain,band.gain);set(node.Q,isCut(band)?20*Math.log10(Math.SQRT1_2):band.q);
+}
+const eqFreqs=Float32Array.from({length:450},(_,i)=>20*Math.pow(1000,i/449));
+function combinedEQ(freqs){
+ const result=new Float64Array(freqs.length),mag=new Float32Array(freqs.length),phase=new Float32Array(freqs.length);
+ if(bypassed)return result;
+ for(let i=0;i<eqBands.length;i++){const band=eqBands[i];if(!band.enabled)continue;const filter=graphFilters[i];setFilter(filter,band);filter.getFrequencyResponse(freqs,mag,phase);for(let n=0;n<freqs.length;n++)result[n]+=20*Math.log10(Math.max(1e-8,mag[n]));}
+ return result;
+}
 function drawEQ(){
  try{
- if(!graphFilter){graphContext=new Offline(1,1,context?.sampleRate||48000);graphFilter=graphContext.createBiquadFilter();}
- setFilter(graphFilter,false);
- const freqs=Float32Array.from({length:450},(_,i)=>20*Math.pow(1000,i/449)),mag=new Float32Array(freqs.length),phase=new Float32Array(freqs.length);graphFilter.getFrequencyResponse(freqs,mag,phase);
- let d='';for(let i=0;i<freqs.length;i++){const db=bypassed?0:20*Math.log10(Math.max(1e-8,mag[i]));if(Number.isFinite(db))d+=(d?'L':'M')+X(freqs[i]).toFixed(2)+' '+Y(db).toFixed(2)+' ';}
- $('eq-line').setAttribute('d',d);const markerMag=new Float32Array(1);graphFilter.getFrequencyResponse(new Float32Array([values.frequency]),markerMag,new Float32Array(1));$('eq-marker').setAttribute('cx',X(values.frequency));$('eq-marker').setAttribute('cy',Y(bypassed?0:20*Math.log10(Math.max(1e-8,markerMag[0]))));$('eq-marker').style.display=bypassed?'none':'';
- $('eq-graph').setAttribute('aria-label',bypassed?'EQ bypassed, flat response':$('filter').selectedOptions[0].text+' filter at '+fmt(values.frequency)+', gain '+display('gain',values.gain)+' dB, Q '+display('q',values.q));
+ const sr=context?.sampleRate||48000;if(!graphContext||graphContext.sampleRate!==sr){graphContext=new Offline(1,1,sr);graphFilters=eqBands.map(()=>graphContext.createBiquadFilter());}
+ const db=combinedEQ(eqFreqs);let path='';for(let i=0;i<db.length;i++)if(Number.isFinite(db[i]))path+=(path?'L':'M')+X(eqFreqs[i]).toFixed(2)+' '+Y(db[i]).toFixed(2)+' ';
+ $('eq-line').setAttribute('d',path);$('eq-markers').replaceChildren();
+ if(!bypassed){const centers=Float32Array.from(eqBands,b=>b.frequency),centerDb=combinedEQ(centers);eqBands.forEach((b,i)=>{if(b.enabled&&Number.isFinite(centerDb[i]))$('eq-markers').append(svgEl('circle',{cx:X(b.frequency),cy:Y(centerDb[i]),r:i===eqSelected?5.5:3.5,fill:i===eqSelected?'#e8985e':'var(--signal)',stroke:'#212622','stroke-width':1.2}));});}
+ $('eq-graph').setAttribute('aria-label',bypassed?'EQ bypassed, flat response':'Combined response of '+eqBands.filter(b=>b.enabled).length+' active filters; selected '+selectedBand().name);
  }catch(e){$('graph-desc').textContent='The response graph is unavailable in this browser.';}
 }
+function eqHeadroom(){return Math.max(0,eqBands.reduce((sum,b)=>sum+(b.enabled&&!isCut(b)?Math.max(0,b.gain):0),0)-12);}
 function updateEQ(){
  cancelAnimationFrame(raf);raf=requestAnimationFrame(drawEQ);
- if(active?.kind==='eq'){setFilter(active.filter,true);const t=context.currentTime;active.dry.gain.setTargetAtTime(bypassed?1:0,t,.014);active.wet.gain.setTargetAtTime(bypassed?0:1,t,.014);}
- $('filter-status').textContent=bypassed?'BYPASSED':'FILTER ACTIVE';$('bypass').setAttribute('aria-checked',String(bypassed));
+ const headroom=eqHeadroom();$('eq-headroom').hidden=headroom===0;$('eq-headroom').textContent=headroom>0?'Output protection: −'+headroom.toFixed(1)+' dB headroom (not included in the filter graph).':'';
+ if(active?.kind==='eq'){const t=context.currentTime;active.stages.forEach((stage,i)=>{const b=eqBands[i];setFilter(stage.filter,b,true);stage.dry.gain.setTargetAtTime(b.enabled?0:1,t,.014);stage.wet.gain.setTargetAtTime(b.enabled?1:0,t,.014);});active.dry.gain.setTargetAtTime(bypassed?1:0,t,.014);active.wet.gain.setTargetAtTime(bypassed?0:1,t,.014);active.trim.gain.setTargetAtTime(Math.pow(10,-headroom/20),t,.014);}
+ $('filter-status').textContent=bypassed?'BYPASSED':eqBands.filter(b=>b.enabled).length+' / 5 BANDS ON';$('bypass').setAttribute('aria-checked',String(bypassed));
 }
 function bufferFor(type){
  if(noiseBuffers[type])return noiseBuffers[type];const sr=context.sampleRate,len=sr*8,b=context.createBuffer(1,len,sr),a=b.getChannelData(0);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,peak=0;
@@ -157,16 +187,26 @@ async function playEQ(){
  if(active?.kind==='eq'){stop();return;}
  stop();const ticket=token;
  try{await ready();if(ticket!==token)return;
- if(graphContext?.sampleRate!==context.sampleRate){graphFilter=null;drawEQ();}
- const src=context.createBufferSource(),filter=context.createBiquadFilter(),dry=context.createGain(),wet=context.createGain(),fade=context.createGain();src.buffer=bufferFor($('source').value);src.loop=true;setFilter(filter,true);dry.gain.value=bypassed?1:0;wet.gain.value=bypassed?0:1;fade.gain.value=0;src.connect(dry).connect(fade);src.connect(filter).connect(wet).connect(fade);fade.connect(master);
- const entry=makePlayback('eq',[src],[src,filter,dry,wet,fade],fade);Object.assign(entry,{filter,dry,wet});const t=context.currentTime;fade.gain.setValueAtTime(0,t);fade.gain.linearRampToValueAtTime(1,t+.055);src.start(t);$('play-eq').textContent='■ STOP SIGNAL';
+ if(graphContext?.sampleRate!==context.sampleRate)drawEQ();
+ const src=context.createBufferSource(),dry=context.createGain(),wet=context.createGain(),fade=context.createGain(),trim=context.createGain();
+ src.buffer=bufferFor($('source').value);src.loop=true;dry.gain.value=bypassed?1:0;wet.gain.value=bypassed?0:1;fade.gain.value=0;trim.gain.value=Math.pow(10,-eqHeadroom()/20);
+ const stages=[],nodes=[src,dry,wet,fade,trim];let previous=src;
+ for(const band of eqBands){const filter=context.createBiquadFilter(),stageDry=context.createGain(),stageWet=context.createGain(),out=context.createGain();
+  setFilter(filter,band,true);stageDry.gain.value=band.enabled?0:1;stageWet.gain.value=band.enabled?1:0;
+  previous.connect(stageDry).connect(out);previous.connect(filter).connect(stageWet).connect(out);previous=out;
+  stages.push({filter,dry:stageDry,wet:stageWet});nodes.push(filter,stageDry,stageWet,out);
+ }
+ src.connect(dry).connect(fade);previous.connect(wet).connect(fade);fade.connect(trim).connect(master);
+ const entry=makePlayback('eq',[src],nodes,fade);Object.assign(entry,{stages,dry,wet,trim});const t=context.currentTime;fade.gain.setValueAtTime(0,t);fade.gain.linearRampToValueAtTime(1,t+.055);src.start(t);$('play-eq').textContent='■ STOP SIGNAL';
  }catch(e){stop();audioError(e);}
 }
-$('filter').addEventListener('change',()=>{syncKnobs();updateEQ();});$('source').addEventListener('change',()=>{if(active?.kind==='eq'){stop();playEQ();}});
+for(let i=0;i<eqBands.length;i++)$('eq-band-'+i).addEventListener('click',()=>{eqSelected=i;syncKnobs();updateEQ();});
+$('eq-band-enable').addEventListener('click',()=>{selectedBand().enabled=!selectedBand().enabled;syncKnobs();updateEQ();});
+$('filter').addEventListener('change',()=>{const b=selectedBand();if(isCut(b))return;if(['peaking','lowshelf','highshelf'].includes($('filter').value))b.type=$('filter').value;b.enabled=true;syncKnobs();updateEQ();});
+$('source').addEventListener('change',()=>{if(active?.kind==='eq'){stop();playEQ();}});
 $('bypass').addEventListener('click',()=>{bypassed=!bypassed;updateEQ();});
-$('reset-eq').addEventListener('click',()=>{values={frequency:500,gain:0,q:1.4};$('filter').value='peaking';bypassed=false;syncKnobs();updateEQ();});
+$('reset-eq').addEventListener('click',()=>{eqBands=eqDefaults();eqSelected=1;bypassed=false;syncKnobs();updateEQ();});
 $('play-eq').addEventListener('click',playEQ);syncKnobs();updateEQ();
-
 /* Shared scored exercise lifecycle. Each tool has its own difficulty and best score. */
 function resetExtraUI(){
  for(const id of ['match','gain','pan','interval']){

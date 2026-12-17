@@ -7,7 +7,7 @@
 <title>Ear Training Lab | Peculiar Media Co.</title>
 <link rel="stylesheet" href="/styles.css?v=studio-mobile">
 <link rel="stylesheet" href="/site-header.css?v=menu-left">
-<link rel="stylesheet" href="./lab.css">
+<link rel="stylesheet" href="./lab.css?v=sketch-controls-2">
 <link rel="icon" type="image/png" sizes="192x192" href="/peculiar-media-favicon.png">
 <script src="/site-header.js" defer></script>
 <script src="./lab.js" defer></script>
@@ -94,11 +94,14 @@
     <div class="instrument-head"><div><h2>EQ playground.</h2><p>Shape a generated signal and hear what each control does.</p></div>
     <label class="setting">SOURCE<select id="source"><option value="pink">Pink noise</option><option value="white">White noise</option><option value="harmonic">Harmonic tone</option></select></label></div>
     <div class="eq-grid">
+      <div class="scope-side eq-scope-side">
       <div class="eq-display">
         <div class="readout"><span>FILTER RESPONSE / dB</span><span id="eq-state"><i class="lamp"></i> STANDBY</span></div>
         <svg id="eq-graph" viewBox="0 0 560 270" role="img" aria-label="Equalizer frequency response graph"><g id="graph-grid"></g><path id="eq-line" fill="none" stroke="var(--signal)" stroke-width="2.7" stroke-linejoin="round"/><circle id="eq-marker" r="4" fill="var(--signal)"/></svg>
         <div class="readout"><span>20 Hz — 20 kHz</span><span id="filter-status">FILTER ACTIVE</span></div>
         <p class="micro" id="graph-desc">The graph shows the filter's calculated response, not the spectrum of the source.</p>
+      </div>
+        <button id="play-eq" class="lab-btn primary full" type="button">▷ PLAY SIGNAL</button>
       </div>
       <div class="eq-controls">
         <label class="setting">FILTER TYPE<select id="filter"><option value="peaking">Bell</option><option value="highpass">High-pass</option><option value="lowpass">Low-pass</option><option value="lowshelf">Low shelf</option><option value="highshelf">High shelf</option></select></label>
@@ -107,7 +110,6 @@
           <button id="bypass" class="switch" type="button" role="switch" aria-checked="false"><svg viewBox="0 0 66 34" aria-hidden="true"><path d="M2 3 L63 2 L64 31 L3 32Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17" cy="17" r="10" fill="none" stroke="currentColor"/><g class="lever"><path d="M17 17 L43 8 L48 13 L22 23Z" fill="var(--panel)" stroke="currentColor" stroke-width="1.6"/><path d="M39 10l4 6M35 12l4 5" stroke="currentColor"/></g></svg> BYPASS</button>
           <button id="reset-eq" class="lab-btn" type="button">Reset EQ</button>
         </div>
-        <button id="play-eq" class="lab-btn primary full" type="button">▷ PLAY SIGNAL</button>
         <p class="micro">Drag knobs up/down (Shift for fine adjustment), use arrow keys, or type a value. Double-click a knob to reset it.</p>
       </div>
     </div>

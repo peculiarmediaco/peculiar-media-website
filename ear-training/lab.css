@@ -87,3 +87,16 @@
 .legendary-scale span:first-child { transform:none; }
 .legendary-scale span:last-child { transform:translateX(-100%); }
 .legendary-controls .lab-btn.full { margin-top:4px; }
+
+/* Legendary result state stays readable even after the button locks. */
+.lab #legendary-submit.correct:disabled {
+  background:#315b38; color:#f2efe6; border-color:#25462b;
+  opacity:1; box-shadow:2px 2px 0 #25462b; cursor:default;
+}
+.lab #legendary-submit.wrong:disabled {
+  background:#8b382c; color:#f2efe6; border-color:#64251d;
+  opacity:1; box-shadow:2px 2px 0 #64251d; cursor:default;
+}
+.instrument .feedback.legendary-result {
+  font-weight:700; font-size:clamp(1.08rem,3.8vw,1.22rem); line-height:1.5;
+}

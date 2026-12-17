@@ -74,3 +74,16 @@
   .instrument h2 { font-size:clamp(1.65rem,7vw,2.45rem); }
   .instrument .answer { font-size:clamp(.82rem,3.5vw,1rem)!important; }
 }
+
+/* Legendary frequency dial: logarithmic position, exact Hz readout. */
+.legendary-controls { margin-top: 8px; }
+.legendary-label { display:block; font:700 12px var(--instrument-text); letter-spacing:.08em; }
+.legendary-value { display:block; margin:6px 0 12px; padding:10px 12px; border:2px solid #292d28; background:var(--screen); color:var(--signal); text-align:center; font:700 clamp(1.6rem,5vw,2.4rem)/1.2 var(--instrument-text); box-shadow:inset 0 0 0 1px #657165; }
+.legendary-slider { display:block; width:100%; height:44px; margin:0; accent-color:var(--control-orange); cursor:ew-resize; touch-action:pan-y; }
+.legendary-slider:disabled { cursor:default; opacity:.65; }
+.legendary-scale { position:relative; margin:0 8px 6px; height:21px; font:11px var(--instrument-text); color:#5b564c; }
+.legendary-scale span { position:absolute; top:0; transform:translateX(-50%); padding-top:6px; }
+.legendary-scale span::before { content:""; position:absolute; height:4px; width:1px; background:var(--control-ink); top:0; left:50%; }
+.legendary-scale span:first-child { transform:none; }
+.legendary-scale span:last-child { transform:translateX(-100%); }
+.legendary-controls .lab-btn.full { margin-top:4px; }

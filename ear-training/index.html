@@ -7,10 +7,10 @@
 <title>Ear Training Lab | Peculiar Media Co.</title>
 <link rel="stylesheet" href="/styles.css?v=studio-mobile">
 <link rel="stylesheet" href="/site-header.css?v=menu-left">
-<link rel="stylesheet" href="./lab.css?v=instrument-launcher-3">
+<link rel="stylesheet" href="./lab.css?v=legendary-4">
 <link rel="icon" type="image/png" sizes="192x192" href="/peculiar-media-favicon.png">
 <script src="/site-header.js" defer></script>
-<script src="./lab.js?v=instrument-launcher-3" defer></script>
+<script src="./lab.js?v=legendary-4" defer></script>
 </head>
 <body>
 <header class="site-header">
@@ -60,8 +60,8 @@
   <p id="audio-error" role="alert" hidden></p>
   <noscript>Enable JavaScript to use the audio tools.</noscript>
   <section id="quiz" class="instrument" aria-labelledby="quiz-heading" hidden>
-    <div class="instrument-head"><div><h2 id="quiz-heading">Name that frequency.</h2><p>Listen to a sine wave and select its frequency.</p></div>
-    <label class="setting">DIFFICULTY<select id="difficulty"><option value="beginner">Beginner · 3 sec</option><option value="intermediate">Intermediate · 2 sec</option><option value="advanced">Advanced · 1 sec</option></select></label></div>
+    <div class="instrument-head"><div><h2 id="quiz-heading">Name that frequency.</h2><p>Listen to a sine wave and identify its frequency.</p></div>
+    <label class="setting">DIFFICULTY<select id="difficulty"><option value="beginner">Beginner · 3 sec</option><option value="intermediate">Intermediate · 2 sec</option><option value="advanced">Advanced · 1 sec</option><option value="legendary">Legendary · 0.5 sec</option></select></label></div>
     <div class="quiz-grid">
       <div class="scope-side">
         <div class="scope">
@@ -80,6 +80,14 @@
         <div class="score-strip"><span>QUESTION <strong id="question-count">01 / 10</strong></span><span>SCORE <strong id="score">0</strong></span><span>BEST <strong id="best">—</strong></span></div>
         <p class="prompt" id="prompt">What frequency do you hear?</p>
         <div id="answers" class="answers" aria-label="Answer choices"></div>
+        <div id="legendary-controls" class="legendary-controls" hidden>
+          <label for="legendary-slider" class="legendary-label">FREQUENCY ESTIMATE</label>
+          <output id="legendary-value" for="legendary-slider" class="legendary-value">693 Hz</output>
+          <input id="legendary-slider" class="legendary-slider" type="range" min="0" max="1000" step="1" value="500" aria-label="Estimated frequency" aria-valuetext="693 Hz" disabled>
+          <div class="legendary-scale" aria-hidden="true"><span style="left:0%">60</span><span style="left:29.2%">250</span><span style="left:57.5%">1k</span><span style="left:85.8%">4k</span><span style="left:100%">8k</span></div>
+          <button id="legendary-submit" class="lab-btn primary full" type="button" disabled>SUBMIT ANSWER</button>
+          <p class="micro">Within ±10% counts as correct.</p>
+        </div>
         <p id="feedback" class="feedback" role="status" aria-live="polite">Play the tone when you're ready.</p>
         <div class="actions"><button id="next" class="lab-btn primary" type="button" disabled>Next question →</button><button id="restart" class="lab-btn" type="button">Restart round</button></div>
       </div>

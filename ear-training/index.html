@@ -7,10 +7,10 @@
 <title>Ear Training Lab | Peculiar Media Co.</title>
 <link rel="stylesheet" href="/styles.css?v=studio-mobile">
 <link rel="stylesheet" href="/site-header.css?v=menu-left">
-<link rel="stylesheet" href="./lab.css?v=five-band-8">
+<link rel="stylesheet" href="./lab.css?v=lab-feedback-1">
 <link rel="icon" type="image/png" sizes="192x192" href="/peculiar-media-favicon.png">
 <script src="/site-header.js" defer></script>
-<script src="./lab.js?v=five-band-8" defer></script>
+<script src="./lab.js?v=lab-feedback-1" defer></script>
 </head>
 <body>
 <header class="site-header">
@@ -178,6 +178,20 @@
     </div>
   </section>
   <p class="lab-note" id="lab-note" hidden>All audio is generated in your browser. No samples, accounts or downloads required. Synthetic sounds help train specific listening skills; they're not a substitute for listening to real mixes.</p>
+  <dialog id="lab-feedback-dialog" class="lab-feedback-dialog" aria-labelledby="lab-feedback-title">
+    <button type="button" class="feedback-close" id="lab-feedback-close" aria-label="Close feedback pop-up" autofocus>×</button>
+    <p class="feedback-brand">PECULIAR MEDIA CO.</p>
+    <h2 id="lab-feedback-title">Enjoying the Ear Training Lab?</h2>
+    <p>This lab is a work in progress and will always be free to use.</p>
+    <p>Have suggestions, found a bug, or have an idea for another training exercise? I'd love to hear from you!</p>
+    <a id="lab-feedback-email" class="lab-btn primary feedback-link" href="mailto:peculiarmediacompany@gmail.com?subject=Ear%20Training%20Lab%20Feedback">Send feedback</a>
+    <div class="feedback-support">
+      <p>If you'd like to support the continued development of free resources like this, donations are always appreciated, but never expected.</p>
+      <a id="lab-feedback-support" class="lab-btn feedback-link" href="https://ko-fi.com/peculiarmediaco" target="_blank" rel="noopener noreferrer">Support the Lab</a>
+    </div>
+    <p class="feedback-signoff">Make music. Have fun. Share what works.</p>
+  </dialog>
 </main>
 <footer><div class="container footer-inner"><span>© 2026 Peculiar Media Co.</span><span>Make music. Have fun. Share what works.</span></div></footer>
 </body></html>
+

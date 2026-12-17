@@ -29,6 +29,46 @@
   <link rel="stylesheet" href="/site-header.css?v=menu-left">
   <script src="/site-header.js" defer></script>
   <link rel="icon" type="image/png" sizes="192x192" href="/peculiar-media-favicon.png">
+  <style>
+    .troubleshooter-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      margin-bottom: 24px;
+    }
+
+    .troubleshooter-controls a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      text-underline-offset: .2em;
+    }
+
+    .troubleshooter-controls a[hidden] { display: none; }
+
+    .troubleshooter-preview .trouble-step {
+      padding-top: 0;
+      margin-top: 0;
+      border-top: 0;
+    }
+
+    .troubleshooter-question > p,
+    .troubleshooter-preview .trouble-step > p {
+      max-width: 760px;
+    }
+
+    .troubleshooter-controls a:focus-visible,
+    .troubleshooter-card:focus-visible,
+    .trouble-choice:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 500px) {
+      .troubleshooter-preview { padding-block: 32px 48px; }
+    }
+  </style>
+  <script src="/troubleshooter/flow.js" defer></script>
 </head>
 
 <body>
@@ -86,7 +126,7 @@
   </section>
 
 
-  <section class="troubleshooter-start">
+  <section class="troubleshooter-start" id="troubleshooter-start">
 
     <div class="section-heading">
       <span>START HERE</span>
@@ -175,6 +215,11 @@
 
 
   <section class="troubleshooter-preview" id="mixing" hidden>
+  <div class="troubleshooter-controls" role="group" aria-label="Troubleshooting controls">
+    <a href="#troubleshooter-start" data-trouble-back hidden>Back</a>
+    <a href="#troubleshooter-start" data-trouble-start>Start over</a>
+  </div>
+  <div class="troubleshooter-question">
 
   <p class="eyebrow">MIXING</p>
 
@@ -218,6 +263,7 @@
   FULL MIX
 </button>
 
+  </div>
   </div>
 
 
@@ -4554,6 +4600,11 @@
      ===================================================== -->
 
 <section class="troubleshooter-preview" id="recording" hidden>
+  <div class="troubleshooter-controls" role="group" aria-label="Troubleshooting controls">
+    <a href="#troubleshooter-start" data-trouble-back hidden>Back</a>
+    <a href="#troubleshooter-start" data-trouble-start>Start over</a>
+  </div>
+  <div class="troubleshooter-question">
 
   <p class="eyebrow">RECORDING</p>
 
@@ -4609,6 +4660,7 @@
   I RECORDED IT ALREADY AND SOMETHING IS WRONG
 </button>
 
+  </div>
   </div>
 
 
@@ -5769,142 +5821,7 @@
   <p>MAKE MUSIC. HAVE FUN. SHARE WHAT WORKS.</p>
 </footer>
 
-  <script>
-
-const troubleChoices = document.querySelectorAll(".trouble-choice");
-
-
-/*
-  Hide a step AND everything that can be opened beneath it.
-*/
-
-function hideBranch(step) {
-
-  if (!step) return;
-
-  const childChoices = step.querySelectorAll(".trouble-choice");
-
-  childChoices.forEach((choice) => {
-
-    const childId = choice.dataset.target;
-    const childStep = document.getElementById(childId);
-
-    if (childStep) {
-      hideBranch(childStep);
-    }
-
-  });
-
-  step.hidden = true;
-}
-
-
-/*
-  Hide all of the branches opened by buttons inside a grid,
-  except for the branch we are about to open.
-*/
-
-function hideOtherBranches(grid, target) {
-
-  if (!grid) return;
-
-  const choices = grid.querySelectorAll(":scope > .trouble-choice");
-
-  choices.forEach((choice) => {
-
-    const branchId = choice.dataset.target;
-    const branch = document.getElementById(branchId);
-
-    if (branch && branch !== target) {
-      hideBranch(branch);
-    }
-
-  });
-
-}
-
-
-troubleChoices.forEach((button) => {
-
-  button.addEventListener("click", () => {
-
-    const targetId = button.dataset.target;
-    const target = document.getElementById(targetId);
-
-    if (!target) return;
-
-
-    /*
-      Every set of choices lives inside a mix-category-grid.
-
-      This now works for BOTH:
-      - main categories like Vocals / Drums / Guitar
-      - decisions deeper inside each tree
-    */
-
-    const currentGrid = button.closest(".mix-category-grid");
-
-    hideOtherBranches(currentGrid, target);
-
-
-    /*
-      Show the selected branch.
-    */
-
-    target.hidden = false;
-
-
-    /*
-      Move the selected step into view.
-    */
-
-    target.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-
-  });
-
-});
-
-const troubleshooterCards = document.querySelectorAll(".troubleshooter-card");
-
-troubleshooterCards.forEach((card) => {
-  card.addEventListener("click", (event) => {
-
-    const targetId = card.getAttribute("href");
-
-    if (!targetId || !targetId.startsWith("#")) return;
-
-    const targetSection = document.querySelector(targetId);
-
-    // Categories we haven't built yet can keep their normal behavior.
-    if (!targetSection) return;
-
-    event.preventDefault();
-
-    // Close every open decision-tree branch.
-    document.querySelectorAll(".trouble-step").forEach((step) => {
-      hideBranch(step);
-    });
-
-    // Hide all top-level troubleshooter sections.
-    document.querySelectorAll(".troubleshooter-preview").forEach((section) => {
-      section.hidden = true;
-    });
-
-    // Show only the category that was selected.
-    targetSection.hidden = false;
-
-    targetSection.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-
-  });
-});
-
-</script>
+  
 
 </body>
 </html>

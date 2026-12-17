@@ -115,3 +115,27 @@
   background:var(--control-orange); color:var(--control-ink);
   box-shadow:inset 1px 2px 0 #a8582f,1px 1px 0 var(--control-ink);
 }
+
+/* Shared exercise panels and feedback. */
+.lab .audio-key { min-height:52px; border:2px solid var(--control-ink); border-radius:3px; background:linear-gradient(180deg,var(--control-orange-light),var(--control-orange) 55%,#c56b38); color:var(--control-ink); box-shadow:inset 0 2px 0 #ffc18b,inset 0 -3px 0 #a8582f,3px 4px 0 #514638; font-family:var(--instrument-title); letter-spacing:.025em; }
+.lab .audio-key[aria-pressed=true] { background:#b9d4a7; box-shadow:inset 0 2px 3px #748d68,1px 1px 0 #514638; }
+.ab-buttons { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:15px; }
+.ab-buttons button { min-width:0; padding:8px 6px; font-size:clamp(.82rem,2.5vw,1rem); }
+.training-screen { min-height:180px; }
+.screen-big { text-align:center; font:700 clamp(2.5rem,9vw,4.5rem)/1.3 var(--instrument-text); color:var(--signal); padding:16px 0 4px; }
+.screen-note { margin:8px 0 12px; text-align:center; color:#d4d9cc; font:12px/1.5 var(--instrument-text); }
+.exercise-answers { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.exercise-answers .answer { min-height:58px; padding:8px 5px; white-space:normal; overflow-wrap:break-word; }
+.exercise-answers .answer:disabled.correct,.exercise-answers .answer:disabled.wrong { opacity:1; }
+.instrument .exercise-feedback { font-weight:700; font-size:clamp(1rem,3.6vw,1.16rem); line-height:1.5; white-space:pre-line; }
+.lab .result-key.correct:disabled { background:#315b38; color:#f2efe6; border-color:#25462b; opacity:1; box-shadow:2px 2px 0 #25462b; }
+.lab .result-key.wrong:disabled { background:#8b382c; color:#f2efe6; border-color:#64251d; opacity:1; box-shadow:2px 2px 0 #64251d; }
+.range-labels { display:flex; justify-content:space-between; gap:6px; font:11px var(--instrument-text); margin-bottom:10px; }
+#match .score-strip { margin-bottom:12px; }
+#match-band-wrap { margin-top:12px; }
+#match-key,#pan-key { color:#e8985e; }
+.pan-screen { height:auto!important; }
+.interval-stages { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; padding:26px 0 14px; }
+.interval-stages span { display:flex; justify-content:center; align-items:center; min-height:48px; border:1px solid #68766b; color:#b9c7b7; font:700 12px var(--instrument-text); }
+.interval-stages span.lit { background:var(--signal); color:#212622; border-color:#e4eadf; }
+@media(max-width:360px){ .ab-buttons{gap:7px} .interval-stages span{font-size:10px} }

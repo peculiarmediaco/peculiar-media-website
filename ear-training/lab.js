@@ -27,7 +27,7 @@ async function ready(){
 function uiStopped(){
  cancelAnimationFrame(scopeFrame);$('trace').setAttribute('d','M0 80 H400');
  for(const id of ['signal-state','eq-state']){$(id).classList.remove('playing');$(id).innerHTML='<i class="lamp"></i> STANDBY';}
- $('play-tone').textContent='▷ PLAY TEST TONE';$('play-eq').textContent='▷ PLAY SIGNAL';
+ $('play-tone').textContent='▷ PLAY TEST TONE';$('play-eq').textContent='▷ PLAY SIGNAL';resetExtraUI();
 }
 function stop(){
  token++; const old=active;active=null;uiStopped();
@@ -166,14 +166,200 @@ $('filter').addEventListener('change',()=>{syncKnobs();updateEQ();});$('source')
 $('bypass').addEventListener('click',()=>{bypassed=!bypassed;updateEQ();});
 $('reset-eq').addEventListener('click',()=>{values={frequency:500,gain:0,q:1.4};$('filter').value='peaking';bypassed=false;syncKnobs();updateEQ();});
 $('play-eq').addEventListener('click',playEQ);syncKnobs();updateEQ();
+
+/* Shared scored exercise lifecycle. Each tool has its own difficulty and best score. */
+function resetExtraUI(){
+ for(const id of ['match','gain','pan','interval']){
+  const el=$(id+'-state');el.classList.remove('playing');el.innerHTML='<i class="lamp"></i> STANDBY';
+ }
+ for(const id of ['match-a','match-b','gain-a','gain-b'])$(id).setAttribute('aria-pressed','false');
+ $('pan-play').textContent='▷ PLAY SIGNAL';$('interval-play').textContent='▷ PLAY INTERVAL';
+ for(const id of ['interval-stage-1','interval-stage-2','interval-stage-3'])$(id).classList.remove('lit');
+}
+function markExtra(kind){const el=$(kind+'-state');el.classList.add('playing');el.innerHTML='<i class="lamp"></i> SIGNAL';}
+function clearResult(id,label){const b=$(id);b.classList.remove('correct');b.classList.remove('wrong');b.textContent=label;b.disabled=true;}
+function resultButton(id,ok){const b=$(id);b.classList.add(ok?'correct':'wrong');b.textContent=ok?'✓ CORRECT':'✕ INCORRECT';b.disabled=true;}
+const exercises={};
+function getExtraBest(s){try{const v=localStorage.getItem('pmc-ear-best-'+s.id+'-'+s.mode);return v===null?'—':v+'/10';}catch{return '—';}}
+function saveExtraBest(s){try{const key='pmc-ear-best-'+s.id+'-'+s.mode;localStorage.setItem(key,String(Math.max(s.score,Number(localStorage.getItem(key)||0))));}catch{}}
+function extraStats(s){$(s.id+'-count').textContent=String(s.index+1).padStart(2,'0')+' / 10';$(s.id+'-score').textContent=s.score;$(s.id+'-best').textContent=getExtraBest(s);}
+function newExtraQuestion(s){
+ stop();s.answered=false;s.heard=false;s.listens=new Set();s.question=s.generate(s.mode);extraStats(s);
+ $(s.id+'-next').disabled=true;$(s.id+'-next').textContent=s.index===9?'Finish round →':'Next question →';
+ $(s.id+'-feedback').textContent='Listen when you’re ready.';s.render();
+}
+function resetExtra(s){stop();s.mode=$(s.id+'-difficulty').value;s.index=0;s.score=0;s.finished=false;newExtraQuestion(s);}
+function gradeExtra(s,ok,message){if(s.answered||s.finished)return false;stop();s.answered=true;if(ok)s.score++;extraStats(s);$(s.id+'-feedback').textContent=message;$(s.id+'-next').disabled=false;$(s.id+'-next').focus();return true;}
+function attachExercise(id,generate,render,finish){
+ const s={id,generate,render,finish,mode:'beginner',index:0,score:0,finished:false,answered:false,heard:false,listens:new Set()};exercises[id]=s;
+ $(id+'-difficulty').addEventListener('change',()=>resetExtra(s));$(id+'-restart').addEventListener('click',()=>resetExtra(s));
+ $(id+'-next').addEventListener('click',()=>{if(!s.answered||s.finished)return;if(s.index===9){stop();s.finished=true;saveExtraBest(s);extraStats(s);s.finish();$(id+'-feedback').textContent='Round complete — '+s.score+'/10. Restart for a new round.';$(id+'-next').disabled=true;$(id+'-restart').focus();return;}s.index++;newExtraQuestion(s);});
+ return s;
+}
+function choicesFor(s,options,label,chosen){
+ const container=$(s.id+'-answers');container.replaceChildren();
+ for(const option of options){const b=document.createElement('button');b.type='button';b.className='answer';b.textContent=label(option);b.dataset.choice=String(option);b.disabled=true;b.addEventListener('click',()=>chosen(option));container.append(b);}
+}
+function enableChoices(s){if(!s.answered&&!s.finished)for(const b of $(s.id+'-answers').children)b.disabled=false;}
+function revealChoices(s,answer,guess){for(const b of $(s.id+'-answers').children){b.disabled=true;if(b.dataset.choice===String(answer))b.classList.add('correct');else if(b.dataset.choice===String(guess))b.classList.add('wrong');}}
+function finiteAudio(kind,sources,nodes,fade,last){
+ const entry={kind,sources,nodes,fade};active=entry;markExtra(kind);
+ last.onended=()=>{if(active===entry){active=null;uiStopped();}for(const n of nodes)try{n.disconnect();}catch{}};
+ return entry;
+}
+function envelope(g,t,d,level){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level,t+.025);g.gain.setValueAtTime(level,t+d-.04);g.gain.linearRampToValueAtTime(0,t+d);}
+async function playSample(kind,source,seconds,scale,pan,started){
+ if(active?.kind===kind){stop();return;}
+ stop();const ticket=token;
+ try{
+  await ready();if(ticket!==token)return;
+  const src=context.createBufferSource(),fade=context.createGain();src.buffer=bufferFor(source);fade.gain.value=0;
+  let nodes=[src,fade];if(pan!==null){const panner=context.createStereoPanner();panner.pan.value=pan/100;src.connect(panner).connect(fade);nodes.push(panner);}else src.connect(fade);
+  fade.connect(master);const t=context.currentTime;envelope(fade,t,seconds,scale);
+  finiteAudio(kind,[src],nodes,fade,src);src.start(t);src.stop(t+seconds+.005);started();
+ }catch(e){stop();audioError(e);}
+}
+const randBetween=(lo,hi)=>lo+(hi-lo)*Math.random();
+const randInt=(lo,hi)=>Math.floor(randBetween(lo,hi+1));
+const logBetween=(lo,hi)=>lo*Math.pow(hi/lo,Math.random());
+const signDb=v=>(v>0?'+':'')+v.toFixed(1)+' dB';
+
+// Match the EQ change. Both A and B are fed by exactly the same looped source.
+const matchConfigs={...configs,frequency:{...configs.frequency,min:60,max:10000},gain:{...configs.gain,min:-12,max:12},q:{...configs.q,min:.3,max:8}};
+let matchUser=[],matchKnobs={},matchGraphContext=null,matchRAF=0;
+function randomBell(lo,hi,mode){
+ const frequency=Math.round(logBetween(lo,hi)),gain=Math.round(randBetween(mode==='beginner'?6:4,mode==='beginner'?10:9)*10)/10*(mode==='beginner'||Math.random()<.5?1:-1);
+ const q=Math.round(logBetween(mode==='beginner'?.65:.8,mode==='beginner'?1.2:3.5)*100)/100;
+ return {frequency,gain,q};
+}
+function matchQuestion(mode){return mode==='advanced'?[randomBell(120,850,mode),randomBell(1300,6000,mode)]:[randomBell(120,6000,mode)];}
+function matchRatio(k,v){const c=matchConfigs[k];return c.log?Math.log(v/c.min)/Math.log(c.max/c.min):(v-c.min)/(c.max-c.min);}
+function matchFromRatio(k,r){const c=matchConfigs[k];r=clamp(r,0,1);return c.log?c.min*Math.pow(c.max/c.min,r):c.min+(c.max-c.min)*r;}
+function matchBandIndex(){return Number($('match-band').value)||0;}
+function matchSync(){const band=matchUser[matchBandIndex()];if(!band)return;for(const [k,{knob,input,needle}] of Object.entries(matchKnobs)){const v=band[k];needle.setAttribute('transform','rotate('+(-135+270*matchRatio(k,v))+' 60 58)');knob.setAttribute('aria-valuenow',v);knob.setAttribute('aria-valuetext',display(k,v)+' '+matchConfigs[k].unit);knob.setAttribute('aria-disabled',String(matchState.answered||matchState.finished));knob.tabIndex=matchState.answered||matchState.finished?-1:0;input.disabled=matchState.answered||matchState.finished;input.value=display(k,v);}}
+function matchSet(k,v){if(matchState.answered||matchState.finished)return;const c=matchConfigs[k];matchUser[matchBandIndex()][k]=clamp(Math.round(clamp(v,c.min,c.max)/c.step)*c.step,c.min,c.max);matchSync();updateMatch();}
+for(const [k,c] of Object.entries(matchConfigs)){
+ const wrapper=document.createElement('div');wrapper.className='knob-unit';wrapper.innerHTML='<label for="match-num-'+k+'">'+c.label+'</label><div class="knob" role="slider" tabindex="0" aria-label="Match '+c.label+'" aria-valuemin="'+c.min+'" aria-valuemax="'+c.max+'">'+knobGraphic('match-'+k)+'</div><input class="knob-num" id="match-num-'+k+'" type="number" aria-label="Match '+c.label+' exact value" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" inputmode="decimal"><span class="unit">'+c.unit+'</span>';
+ $('match-knobs').append(wrapper);const knob=wrapper.querySelector('.knob'),input=wrapper.querySelector('input'),needle=wrapper.querySelector('.needle');matchKnobs[k]={knob,input,needle};
+ let drag=null;
+ knob.addEventListener('pointerdown',e=>{if(matchState.answered||matchState.finished||e.button!==0)return;e.preventDefault();knob.focus();knob.setPointerCapture(e.pointerId);drag={id:e.pointerId,y:e.clientY,r:matchRatio(k,matchUser[matchBandIndex()][k])};});
+ knob.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;drag.r=clamp(drag.r+(drag.y-e.clientY)/(e.shiftKey?1300:150),0,1);drag.y=e.clientY;matchSet(k,matchFromRatio(k,drag.r));});
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])knob.addEventListener(ev,()=>{drag=null;});
+ knob.addEventListener('dblclick',()=>matchSet(k,c.initial));
+ knob.addEventListener('wheel',e=>{if(document.activeElement!==knob||matchState.answered||matchState.finished)return;e.preventDefault();matchSet(k,matchFromRatio(k,matchRatio(k,matchUser[matchBandIndex()][k])-Math.sign(e.deltaY)*(e.shiftKey?.005:.025)));},{passive:false});
+ knob.addEventListener('keydown',e=>{const dir=['ArrowUp','ArrowRight'].includes(e.key)?1:['ArrowDown','ArrowLeft'].includes(e.key)?-1:0;if(dir){e.preventDefault();matchSet(k,matchFromRatio(k,matchRatio(k,matchUser[matchBandIndex()][k])+dir*(e.shiftKey?.005:.025)));}else if(e.key==='Home'||e.key==='End'){e.preventDefault();matchSet(k,e.key==='Home'?c.min:c.max);}});
+ input.addEventListener('change',()=>{if(input.value.trim()&&Number.isFinite(+input.value))matchSet(k,+input.value);else matchSync();});
+}
+for(const db of [24,12,6,0,-6,-12,-24,-36])$('match-grid').append(svgEl('line',{x1:left,x2:right,y1:Y(db),y2:Y(db),stroke:'currentColor',opacity:db===0?.6:.22,'stroke-dasharray':db===0?'':'3 4'}),svgEl('text',{x:left-8,y:Y(db)+4,'text-anchor':'end',fill:'currentColor','font-size':12,'font-family':'monospace'},db>0?'+'+db:db));
+for(const f of [20,50,100,200,500,1000,2000,5000,10000,20000])$('match-grid').append(svgEl('line',{x1:X(f),x2:X(f),y1:top,y2:bottom,stroke:'currentColor',opacity:.23}),svgEl('text',{x:X(f),y:bottom+17,'text-anchor':f===20?'start':f===20000?'end':'middle',fill:'currentColor','font-size':12,'font-family':'monospace'},f>=1000?f/1000+'k':f));
+function applyBell(node,band,live=false){node.type='peaking';for(const key of ['frequency','gain','Q']){const v=key==='Q'?band.q:band[key];if(live)node[key].setTargetAtTime(v,context.currentTime,.018);else node[key].value=v;}}
+function responseFor(bands,freqs){
+ const sr=context?.sampleRate||48000;if(!matchGraphContext||matchGraphContext.sampleRate!==sr)matchGraphContext=new Offline(1,1,sr);
+ const result=new Float64Array(freqs.length),mag=new Float32Array(freqs.length),phase=new Float32Array(freqs.length);
+ for(const band of bands){const node=matchGraphContext.createBiquadFilter();applyBell(node,band);node.getFrequencyResponse(freqs,mag,phase);for(let i=0;i<freqs.length;i++)result[i]+=20*Math.log10(Math.max(1e-8,mag[i]));}
+ return result;
+}
+const matchFreqs=Float32Array.from({length:300},(_,i)=>20*Math.pow(1000,i/299));
+function responsePath(response){let path='';for(let i=0;i<response.length;i++)if(Number.isFinite(response[i]))path+=(path?'L':'M')+X(matchFreqs[i]).toFixed(2)+' '+Y(response[i]).toFixed(2)+' ';return path;}
+function drawMatch(){try{$('match-line').setAttribute('d',responsePath(responseFor(matchUser,matchFreqs)));if(matchState.answered){$('match-target-line').setAttribute('d',responsePath(responseFor(matchState.question,matchFreqs)));$('match-target-line').style.display='inline';$('match-key').hidden=false;$('match-graph').setAttribute('aria-label','Your EQ and revealed target response');}else{$('match-target-line').setAttribute('d','');$('match-target-line').style.display='none';$('match-key').hidden=true;$('match-graph').setAttribute('aria-label','Your EQ response; target hidden until submission');}}catch(e){console.warn(e);}}
+function updateMatch(){cancelAnimationFrame(matchRAF);matchRAF=requestAnimationFrame(drawMatch);if(active?.kind==='match')active.userFilters.forEach((n,i)=>applyBell(n,matchUser[i],true));}
+function resetMatchValues(){matchUser=matchState.question.map((_,i)=>({frequency:i?3000:400,gain:0,q:1.4}));$('match-band').value='0';matchSync();updateMatch();}
+function matchReady(){if(!matchState.answered&&!matchState.finished)$('match-submit').disabled=!(matchState.listens.has('a')&&matchState.listens.has('b'));}
+async function playMatch(which){
+ if(matchState.finished)return;
+ if(active?.kind==='match'){
+  if(active.which===which){stop();return;}
+  const t=context.currentTime;active.referenceGain.gain.setTargetAtTime(which==='a'?1:0,t,.014);active.userGain.gain.setTargetAtTime(which==='b'?1:0,t,.014);active.which=which;
+  $('match-a').setAttribute('aria-pressed',String(which==='a'));$('match-b').setAttribute('aria-pressed',String(which==='b'));matchState.listens.add(which);matchReady();return;
+ }
+ stop();const ticket=token;
+ try{await ready();if(ticket!==token)return;
+  const src=context.createBufferSource(),referenceGain=context.createGain(),userGain=context.createGain(),fade=context.createGain();src.buffer=bufferFor($('match-source').value);src.loop=true;
+  const reference=matchState.question.map(b=>{const f=context.createBiquadFilter();applyBell(f,b);return f;}),userFilters=matchUser.map(b=>{const f=context.createBiquadFilter();applyBell(f,b);return f;});
+  function chain(filters,g){let last=src;for(const node of filters){last.connect(node);last=node;}last.connect(g).connect(fade);}
+  chain(reference,referenceGain);chain(userFilters,userGain);referenceGain.gain.value=which==='a'?1:0;userGain.gain.value=which==='b'?1:0;fade.gain.value=0;fade.connect(master);
+  active={kind:'match',sources:[src],nodes:[src,...reference,...userFilters,referenceGain,userGain,fade],fade,referenceGain,userGain,userFilters,which};markExtra('match');const t=context.currentTime;fade.gain.setValueAtTime(0,t);fade.gain.linearRampToValueAtTime(.65,t+.05);src.start(t);
+  $('match-a').setAttribute('aria-pressed',String(which==='a'));$('match-b').setAttribute('aria-pressed',String(which==='b'));matchState.listens.add(which);matchReady();
+ }catch(e){stop();audioError(e);}
+}
+function bandText(b){return fmt(b.frequency)+' / '+signDb(b.gain)+' / Q '+b.q.toFixed(2);}
+function matchScore(target,guess){let energy=0,error=0;for(let i=0;i<target.length;i++)if(Number.isFinite(target[i])&&Number.isFinite(guess[i])){energy+=target[i]*target[i];error+=(target[i]-guess[i])**2;}return clamp(100*(1-Math.sqrt(error/Math.max(energy,1e-9))),0,100);}
+function submitMatch(){
+ if(matchState.answered||matchState.finished||$('match-submit').disabled)return;
+ try{const target=responseFor(matchState.question,matchFreqs),guess=responseFor(matchUser,matchFreqs),similarity=Math.round(matchScore(target,guess)),ok=similarity>=75;
+  const feedback=(ok?'Matched! ':'Not quite. ')+similarity+'% similarity.\n'+matchState.question.map((b,i)=>'Target '+(i+1)+': '+bandText(b)).join('\n')+'\n'+matchUser.map((b,i)=>'Your band '+(i+1)+': '+bandText(b)).join('\n');
+  if(gradeExtra(matchState,ok,feedback)){resultButton('match-submit',ok);$('match-reset').disabled=true;matchSync();drawMatch();}
+ }catch(e){audioError(e);}
+}
+const matchState=attachExercise('match',matchQuestion,()=>{$('match-band-wrap').hidden=matchState.mode!=='advanced';$('match-a').disabled=false;$('match-b').disabled=false;$('match-reset').disabled=false;clearResult('match-submit','SUBMIT MATCH');resetMatchValues();},()=>{$('match-a').disabled=true;$('match-b').disabled=true;$('match-reset').disabled=true;matchSync();});
+$('match-band').addEventListener('change',matchSync);$('match-reset').addEventListener('click',()=>{if(!matchState.answered)resetMatchValues();});
+$('match-source').addEventListener('change',()=>{stop();if(!matchState.answered){matchState.listens.clear();matchReady();}});
+$('match-a').addEventListener('click',()=>playMatch('a'));$('match-b').addEventListener('click',()=>playMatch('b'));$('match-submit').addEventListener('click',submitMatch);
+
+// Gain discrimination: the same buffer and time window, with only a calibrated level change.
+function gainQuestion(mode){
+ const magnitude=mode==='beginner'?randBetween(3,6):mode==='intermediate'?randBetween(1,3):mode==='advanced'?randBetween(.5,1):randBetween(.5,6);
+ const difference=Math.random()<.18?0:Math.round(magnitude*10)/10*(Math.random()<.5?-1:1);
+ const a=randBetween(.42,.7)/Math.max(1,Math.pow(10,difference/20));return {difference,a,b:a*Math.pow(10,difference/20)};
+}
+function gainChoice(q){return q.difference>0?'b':q.difference<0?'a':'same';}
+const gainLabel={a:'A louder',b:'B louder',same:'Same level'};
+function gainRead(){const v=+$('gain-slider').value;$('gain-value').textContent=signDb(v);$('gain-slider').setAttribute('aria-valuetext',signDb(v));return v;}
+function gainReady(){if(!gainState.answered&&gainState.listens.size===2){if(gainState.mode==='legendary'){$('gain-slider').disabled=false;$('gain-submit').disabled=false;}else enableChoices(gainState);}}
+async function playGain(which){
+ if(gainState.finished)return;
+ // Switching directly from A to B starts the other signal, rather than requiring an extra click.
+ if(active?.kind==='gain'&&active.which!==which)stop();
+ await playSample('gain','pink',1.5,gainState.question[which],null,()=>{active.which=which;$('gain-'+which).setAttribute('aria-pressed','true');gainState.listens.add(which);gainReady();});
+}
+function gradeGain(guess){if(gainState.listens.size!==2||gainState.answered||gainState.finished)return;const q=gainState.question,legendary=gainState.mode==='legendary',ok=legendary?Math.abs(guess-q.difference)<=.5000001:guess===gainChoice(q);
+ if(gradeExtra(gainState,ok,(ok?'Correct! ':'Not quite. ')+(q.difference===0?'Both levels were equal.':'B was '+signDb(q.difference)+' relative to A.')+(legendary?'\nYour estimate: '+signDb(guess)+' · Error: '+Math.abs(guess-q.difference).toFixed(1)+' dB.':''))){if(legendary){$('gain-slider').disabled=true;resultButton('gain-submit',ok);}else revealChoices(gainState,gainChoice(q),guess);}
+}
+const gainState=attachExercise('gain',gainQuestion,()=>{const legendary=gainState.mode==='legendary';$('gain-prompt').textContent=legendary?'How many dB louder or quieter is B?':'Which signal is louder?';$('gain-answers').hidden=legendary;$('gain-slider-wrap').hidden=!legendary;$('gain-slider').value='0';gainRead();$('gain-slider').disabled=true;clearResult('gain-submit','SUBMIT ANSWER');$('gain-a').disabled=false;$('gain-b').disabled=false;choicesFor(gainState,['a','b','same'],o=>gainLabel[o],gradeGain);},()=>{$('gain-a').disabled=true;$('gain-b').disabled=true;});
+$('gain-a').addEventListener('click',()=>playGain('a'));$('gain-b').addEventListener('click',()=>playGain('b'));$('gain-slider').addEventListener('input',gainRead);$('gain-submit').addEventListener('click',()=>gradeGain(gainRead()));
+
+// Stereo placement. Use a native equal-power StereoPannerNode, no visual cue before grading.
+const panTolerance={beginner:20,intermediate:12,advanced:7,legendary:4};
+const panLabel=v=>v===0?'CENTER':Math.abs(v)+'% '+(v<0?'LEFT':'RIGHT');
+function panPosition(el,v){el.setAttribute('cx',200+170*v/100);el.setAttribute('cy',100-82.5*(1-(v/100)**2));}
+function panRead(){const v=+$('pan-slider').value;$('pan-value').textContent=panLabel(v);$('pan-slider').setAttribute('aria-valuetext',panLabel(v));panPosition($('pan-marker'),v);return v;}
+async function playPan(){if(panState.finished)return;await playSample('pan','pink',1.4,.7,panState.question,()=>{$('pan-play').textContent='■ STOP SIGNAL';panState.heard=true;if(!panState.answered){$('pan-slider').disabled=false;$('pan-submit').disabled=false;}});}
+function gradePan(){if(!panState.heard||panState.answered||panState.finished)return;const guess=panRead(),target=panState.question,error=Math.abs(guess-target),ok=error<=panTolerance[panState.mode];if(gradeExtra(panState,ok,(ok?'Correct! ':'Not quite. ')+'Target: '+panLabel(target)+'.\nYour guess: '+panLabel(guess)+' — '+error+' pan points off.')){panPosition($('pan-target'),target);$('pan-target').style.display='inline';$('pan-key').hidden=false;$('pan-slider').disabled=true;resultButton('pan-submit',ok);}}
+const panState=attachExercise('pan',()=>randInt(-100,100),()=>{$('pan-play').disabled=false;$('pan-slider').value='0';panRead();$('pan-slider').disabled=true;clearResult('pan-submit','SUBMIT ANSWER');$('pan-target').style.display='none';$('pan-key').hidden=true;$('pan-tolerance').textContent='Within ±'+panTolerance[panState.mode]+' pan points counts as correct.';},()=>{$('pan-play').disabled=true;});
+$('pan-play').addEventListener('click',playPan);$('pan-slider').addEventListener('input',panRead);$('pan-submit').addEventListener('click',gradePan);
+
+// Intervals: equal-tempered note pairs, randomized root and (at higher levels) direction.
+const intervalNames={0:'Unison',1:'Minor second',2:'Major second',3:'Minor third',4:'Major third',5:'Perfect fourth',6:'Tritone',7:'Perfect fifth',8:'Minor sixth',9:'Major sixth',10:'Minor seventh',11:'Major seventh',12:'Octave',13:'Minor ninth',14:'Major ninth',15:'Minor tenth',16:'Major tenth',17:'Perfect eleventh',19:'Perfect twelfth'};
+const intervalModes={beginner:{pool:[3,4,5,7,12],choices:3,time:.75,chord:.85},intermediate:{pool:[2,3,4,5,7,8,9,12],choices:4,time:.55,chord:.7},advanced:{pool:[0,1,2,3,4,5,6,7,8,9,10,11,12],choices:5,time:.4,chord:.6},legendary:{pool:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19],choices:6,time:.28,chord:.45}};
+const midiHz=n=>440*Math.pow(2,(n-69)/12);
+function intervalQuestion(mode){
+ const m=intervalModes[mode],semitones=random(m.pool),direction=(mode==='advanced'||mode==='legendary')&&Math.random()<.5?-1:1,root=randInt(52,68);
+ const options=shuffle([semitones,...shuffle(m.pool.filter(n=>n!==semitones)).slice(0,m.choices-1)]);
+ return {semitones,first:midiHz(root),second:midiHz(root+direction*semitones),options};
+}
+function intervalStages(ticket,t,d,chord,gap){const starts=[0,d+gap,2*(d+gap)];for(let i=0;i<3;i++){setTimeout(()=>{if(token!==ticket||active?.kind!=='interval')return;for(let j=0;j<3;j++)$('interval-stage-'+(j+1)).classList.remove('lit');$('interval-stage-'+(i+1)).classList.add('lit');},Math.round(starts[i]*1000));}}
+async function playInterval(){
+ if(intervalState.finished)return;if(active?.kind==='interval'){stop();return;}stop();const ticket=token;
+ try{await ready();if(ticket!==token)return;const q=intervalState.question,m=intervalModes[intervalState.mode],t=context.currentTime+.02,gap=.15,fade=context.createGain();fade.gain.value=1;fade.connect(master);
+ const specs=[[q.first,0,m.time,.30],[q.second,m.time+gap,m.time,.30],[q.first,2*(m.time+gap),m.chord,.15],[q.second,2*(m.time+gap),m.chord,.15]],sources=[],nodes=[fade];
+ for(const [hz,offset,d,level] of specs){const osc=context.createOscillator(),g=context.createGain();osc.type='triangle';osc.frequency.value=hz;envelope(g,t+offset,d,level);osc.connect(g).connect(fade);sources.push(osc);nodes.push(osc,g);}
+ finiteAudio('interval',sources,nodes,fade,sources.at(-1));for(let i=0;i<sources.length;i++){sources[i].start(t+specs[i][1]);sources[i].stop(t+specs[i][1]+specs[i][2]+.005);}
+ $('interval-play').textContent='■ STOP INTERVAL';intervalStages(ticket,t,m.time,m.chord,gap);intervalState.heard=true;enableChoices(intervalState);
+ }catch(e){stop();audioError(e);}
+}
+function gradeInterval(guess){if(!intervalState.heard||intervalState.answered||intervalState.finished)return;const answer=intervalState.question.semitones,ok=guess===answer;if(gradeExtra(intervalState,ok,(ok?'Correct! ':'Not quite. ')+intervalNames[answer]+' — '+answer+' semitone'+(answer===1?'':'s')+'.'+(ok?'':'\nYour answer: '+intervalNames[guess]+'.'))){$('interval-reveal').textContent=intervalNames[answer];revealChoices(intervalState,answer,guess);}}
+const intervalState=attachExercise('interval',intervalQuestion,()=>{$('interval-play').disabled=false;$('interval-reveal').textContent='???';choicesFor(intervalState,intervalState.question.options,v=>intervalNames[v],gradeInterval);},()=>{$('interval-play').disabled=true;});
+$('interval-play').addEventListener('click',playInterval);
+for(const s of Object.values(exercises))resetExtra(s);
+
 // A hash-addressable application launcher; keep the running tools in one document.
-const routes={'#frequency':'quiz','#eq-playground':'eq'};
+const routes={'#frequency':'quiz','#eq-playground':'eq','#eq-match':'match','#gain':'gain','#panning':'pan','#intervals':'interval'};
 function showRoute(moveFocus=false){
  stop();
  const target=routes[window.location.hash]||null;
  $('launcher').hidden=!!target;$('lab-intro').hidden=!!target;
  $('back-bar').hidden=!target;$('lab-safety').hidden=!target;$('lab-note').hidden=!target;
- $('quiz').hidden=target!=='quiz';$('eq').hidden=target!=='eq';
+ for(const id of Object.values(routes))$(id).hidden=target!==id;
  if(moveFocus){window.scrollTo(0,0);if(target)$('back-link').focus({preventScroll:true});else $('lab-intro').querySelector('h1').focus?.({preventScroll:true});}
 }
 $('lab-intro').querySelector('h1').setAttribute('tabindex','-1');

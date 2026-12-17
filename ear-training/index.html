@@ -7,10 +7,10 @@
 <title>Ear Training Lab | Peculiar Media Co.</title>
 <link rel="stylesheet" href="/styles.css?v=studio-mobile">
 <link rel="stylesheet" href="/site-header.css?v=menu-left">
-<link rel="stylesheet" href="./lab.css?v=single-line-heading-6">
+<link rel="stylesheet" href="./lab.css?v=all-exercises-7">
 <link rel="icon" type="image/png" sizes="192x192" href="/peculiar-media-favicon.png">
 <script src="/site-header.js" defer></script>
-<script src="./lab.js?v=legendary-feedback-5" defer></script>
+<script src="./lab.js?v=all-exercises-7" defer></script>
 </head>
 <body>
 <header class="site-header">
@@ -46,10 +46,10 @@
   <div id="launcher" class="launcher" aria-label="Ear training applications">
     <a class="launch-key ready-key" href="#frequency"><span class="key-face">Name that frequency</span><span class="key-status"><i aria-hidden="true"></i> READY</span></a>
     <a class="launch-key ready-key" href="#eq-playground"><span class="key-face">EQ playground</span><span class="key-status"><i aria-hidden="true"></i> READY</span></a>
-    <button type="button" disabled class="launch-key"><span class="key-face">Match the EQ change</span><span class="key-status">COMING SOON</span></button>
-    <button type="button" disabled class="launch-key"><span class="key-face">Gain discrimination</span><span class="key-status">COMING SOON</span></button>
-    <button type="button" disabled class="launch-key"><span class="key-face">Stereo panning</span><span class="key-status">COMING SOON</span></button>
-    <button type="button" disabled class="launch-key"><span class="key-face">Frequency explorer</span><span class="key-status">COMING SOON</span></button>
+    <a class="launch-key ready-key" href="#eq-match"><span class="key-face">Match the EQ change</span><span class="key-status"><i aria-hidden="true"></i> READY</span></a>
+    <a class="launch-key ready-key" href="#gain"><span class="key-face">Gain discrimination</span><span class="key-status"><i aria-hidden="true"></i> READY</span></a>
+    <a class="launch-key ready-key" href="#panning"><span class="key-face">Stereo panning</span><span class="key-status"><i aria-hidden="true"></i> READY</span></a>
+    <a class="launch-key ready-key" href="#intervals"><span class="key-face">Interval training</span><span class="key-status"><i aria-hidden="true"></i> READY</span></a>
   </div>
   <div id="back-bar" class="back-bar" hidden><a id="back-link" class="lab-btn" href="#lab-menu">← All applications</a></div>
   <div class="lab-safety" id="lab-safety" hidden>
@@ -115,6 +115,56 @@
         </div>
         <p class="micro">Drag knobs up/down (Shift for fine adjustment), use arrow keys, or type a value. Double-click a knob to reset it.</p>
       </div>
+    </div>
+  </section>
+  <section id="match" class="instrument" aria-labelledby="match-heading" hidden>
+    <div class="instrument-head"><div><h2 id="match-heading">Match the EQ change.</h2><p>Listen to the hidden target, then adjust your own EQ until the sounds match.</p></div><label class="setting">DIFFICULTY<select id="match-difficulty"><option value="beginner">Beginner · broad boost</option><option value="intermediate">Intermediate · boost or cut</option><option value="advanced">Advanced · two bands</option></select></label></div>
+    <div class="eq-grid">
+      <div class="scope-side">
+        <div class="eq-display"><div class="readout"><span>FILTER RESPONSE / dB</span><span id="match-state"><i class="lamp"></i> STANDBY</span></div>
+          <svg id="match-graph" viewBox="0 0 560 270" role="img" aria-label="Your EQ response; target hidden until submission"><g id="match-grid"></g><path id="match-target-line" fill="none" stroke="#e8985e" stroke-width="3" stroke-dasharray="8 5" style="display:none"/><path id="match-line" fill="none" stroke="var(--signal)" stroke-width="2.7"/></svg>
+          <div class="readout"><span class="curve-key">— YOUR EQ</span><span id="match-key" hidden>┄ TARGET EQ</span></div>
+          <p class="micro">The target curve stays hidden until you submit.</p>
+        </div>
+        <div class="ab-buttons"><button id="match-a" type="button" class="lab-btn primary audio-key" aria-pressed="false">▷ REFERENCE</button><button id="match-b" type="button" class="lab-btn primary audio-key" aria-pressed="false">▷ YOUR EQ</button></div>
+        <p class="micro">Switch between A/B as often as you like. Both use the same generated signal.</p>
+      </div>
+      <div class="eq-controls">
+        <div class="score-strip"><span>QUESTION <strong id="match-count">01 / 10</strong></span><span>SCORE <strong id="match-score">0</strong></span><span>BEST <strong id="match-best">—</strong></span></div>
+        <label class="setting">SOURCE<select id="match-source"><option value="pink">Pink noise</option><option value="white">White noise</option></select></label>
+        <label class="setting" id="match-band-wrap" hidden>EDIT BAND<select id="match-band"><option value="0">Band 1</option><option value="1">Band 2</option></select></label>
+        <div id="match-knobs" class="knob-bank"></div>
+        <div class="actions"><button id="match-reset" type="button" class="lab-btn">Reset your EQ</button></div>
+        <button id="match-submit" type="button" class="lab-btn primary full result-key" disabled>SUBMIT MATCH</button>
+        <p class="micro">75% or higher counts as a match. Drag or use arrow keys; type exact values below each knob.</p>
+        <p id="match-feedback" class="feedback exercise-feedback" role="status" aria-live="polite"></p><div class="actions"><button id="match-next" class="lab-btn primary" type="button" disabled>Next question →</button><button id="match-restart" class="lab-btn" type="button">Restart round</button></div>
+      </div>
+    </div>
+  </section>
+  <section id="gain" class="instrument" aria-labelledby="gain-heading" hidden>
+    <div class="instrument-head"><div><h2 id="gain-heading">Gain discrimination.</h2><p>Compare two identical signals with different levels. Sometimes they are the same.</p></div><label class="setting">DIFFICULTY<select id="gain-difficulty"><option value="beginner">Beginner · 3–6 dB</option><option value="intermediate">Intermediate · 1–3 dB</option><option value="advanced">Advanced · 0.5–1 dB</option><option value="legendary">Legendary · estimate dB</option></select></label></div>
+    <div class="quiz-grid"><div class="scope-side">
+      <div class="scope training-screen"><div class="readout"><span>LEVEL COMPARATOR</span><span id="gain-state"><i class="lamp"></i> STANDBY</span></div><div class="screen-big">A / B</div><p class="screen-note">LEVEL METER DISABLED</p></div>
+      <div class="ab-buttons"><button id="gain-a" class="lab-btn primary audio-key" type="button" aria-pressed="false">▷ SIGNAL A</button><button id="gain-b" class="lab-btn primary audio-key" type="button" aria-pressed="false">▷ SIGNAL B</button></div>
+      <p class="micro">Listen to both signals before answering. Replay as often as you need.</p></div>
+      <div class="answer-side"><div class="score-strip"><span>QUESTION <strong id="gain-count">01 / 10</strong></span><span>SCORE <strong id="gain-score">0</strong></span><span>BEST <strong id="gain-best">—</strong></span></div><p id="gain-prompt" class="prompt">Which signal is louder?</p><div id="gain-answers" class="answers exercise-answers"></div>
+      <div id="gain-slider-wrap" hidden><label for="gain-slider" class="legendary-label">B RELATIVE TO A</label><output id="gain-value" class="legendary-value" for="gain-slider">0.0 dB</output><input id="gain-slider" class="legendary-slider" type="range" min="-6" max="6" step=".1" value="0"><div class="range-labels"><span>−6 dB</span><span>Same</span><span>+6 dB</span></div><button id="gain-submit" class="lab-btn primary full result-key" type="button" disabled>SUBMIT ANSWER</button><p class="micro">Within ±0.5 dB counts as correct.</p></div><p id="gain-feedback" class="feedback exercise-feedback" role="status" aria-live="polite"></p><div class="actions"><button id="gain-next" class="lab-btn primary" type="button" disabled>Next question →</button><button id="gain-restart" class="lab-btn" type="button">Restart round</button></div></div>
+    </div>
+  </section>
+  <section id="pan" class="instrument" aria-labelledby="pan-heading" hidden>
+    <div class="instrument-head"><div><h2 id="pan-heading">Stereo panning.</h2><p>Listen to a sound placed somewhere in the stereo field. Headphones strongly recommended.</p></div><label class="setting">DIFFICULTY<select id="pan-difficulty"><option value="beginner">Beginner · ±20 points</option><option value="intermediate">Intermediate · ±12 points</option><option value="advanced">Advanced · ±7 points</option><option value="legendary">Legendary · ±4 points</option></select></label></div>
+    <div class="quiz-grid"><div class="scope-side">
+      <div class="scope training-screen"><div class="readout"><span>STEREO FIELD</span><span id="pan-state"><i class="lamp"></i> STANDBY</span></div><svg viewBox="0 0 400 130" aria-hidden="true" class="pan-screen"><path d="M30 100 Q200 -65 370 100" fill="none" stroke="currentColor" opacity=".45" stroke-width="2"/><path d="M30 100H370 M200 22V105" stroke="currentColor" opacity=".3" stroke-dasharray="5 5"/><circle id="pan-marker" cx="200" cy="18" r="7" fill="var(--signal)"/><circle id="pan-target" cx="200" cy="18" r="8" fill="#e8985e" stroke="#222" stroke-width="1.2" style="display:none"/><g fill="currentColor" font-size="12" text-anchor="middle" font-family="monospace"><text x="30" y="124">L</text><text x="200" y="124">C</text><text x="370" y="124">R</text></g></svg><div class="readout"><span>— YOUR GUESS</span><span id="pan-key" hidden>● TARGET</span></div></div>
+      <button id="pan-play" class="lab-btn primary full audio-key" type="button">▷ PLAY SIGNAL</button><p class="micro">Use stereo headphones. Mono audio or spatial processing can obscure the position.</p></div>
+      <div class="answer-side"><div class="score-strip"><span>QUESTION <strong id="pan-count">01 / 10</strong></span><span>SCORE <strong id="pan-score">0</strong></span><span>BEST <strong id="pan-best">—</strong></span></div><p class="prompt">Where is the sound?</p><label for="pan-slider" class="legendary-label">PAN ESTIMATE</label><output id="pan-value" for="pan-slider" class="legendary-value">CENTER</output><input id="pan-slider" class="legendary-slider" type="range" min="-100" max="100" step="1" value="0" disabled><div class="range-labels"><span>100 L</span><span>C</span><span>100 R</span></div><button id="pan-submit" type="button" class="lab-btn primary full result-key" disabled>SUBMIT ANSWER</button><p id="pan-tolerance" class="micro"></p><p id="pan-feedback" class="feedback exercise-feedback" role="status" aria-live="polite"></p><div class="actions"><button id="pan-next" class="lab-btn primary" type="button" disabled>Next question →</button><button id="pan-restart" class="lab-btn" type="button">Restart round</button></div></div>
+    </div>
+  </section>
+  <section id="interval" class="instrument" aria-labelledby="interval-heading" hidden>
+    <div class="instrument-head"><div><h2 id="interval-heading">Interval training.</h2><p>Hear the first note, the second note, then both together. Identify the interval.</p></div><label class="setting">DIFFICULTY<select id="interval-difficulty"><option value="beginner">Beginner · 3 choices</option><option value="intermediate">Intermediate · 4 choices</option><option value="advanced">Advanced · 5 choices</option><option value="legendary">Legendary · 6 choices</option></select></label></div>
+    <div class="quiz-grid"><div class="scope-side">
+      <div class="scope training-screen"><div class="readout"><span>DUAL OSCILLATOR</span><span id="interval-state"><i class="lamp"></i> STANDBY</span></div><div class="interval-stages"><span id="interval-stage-1">NOTE 1</span><span id="interval-stage-2">NOTE 2</span><span id="interval-stage-3">BOTH</span></div><p class="screen-note">INTERVAL: <strong id="interval-reveal">???</strong></p></div>
+      <button id="interval-play" type="button" class="lab-btn primary full audio-key">▷ PLAY INTERVAL</button><p class="micro">Replay the sequence as often as you like. The starting pitch changes every question.</p></div>
+      <div class="answer-side"><div class="score-strip"><span>QUESTION <strong id="interval-count">01 / 10</strong></span><span>SCORE <strong id="interval-score">0</strong></span><span>BEST <strong id="interval-best">—</strong></span></div><p class="prompt">What interval did you hear?</p><div id="interval-answers" class="answers exercise-answers interval-answers"></div><p id="interval-feedback" class="feedback exercise-feedback" role="status" aria-live="polite"></p><div class="actions"><button id="interval-next" class="lab-btn primary" type="button" disabled>Next question →</button><button id="interval-restart" class="lab-btn" type="button">Restart round</button></div></div>
     </div>
   </section>
   <p class="lab-note" id="lab-note" hidden>All audio is generated in your browser. No samples, accounts or downloads required. Synthetic sounds help train specific listening skills; they're not a substitute for listening to real mixes.</p>

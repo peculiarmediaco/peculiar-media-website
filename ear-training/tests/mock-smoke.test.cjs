@@ -14,11 +14,11 @@ class E{
  replaceChildren(){this.children=[]}
  focus(){document.activeElement=this}
 }
-const dom=Object.fromEntries(ids.map(id=>[id,new E()]));dom.volume.value='30';dom.difficulty.value='beginner';dom.source.value='pink';dom.filter.value='peaking';dom['lab-intro'].querySelector=()=>new E();
+const dom=Object.fromEntries(ids.map(id=>[id,new E()]));dom.volume.value='30';dom.difficulty.value='beginner';dom.source.value='pink';dom.filter.value='peaking';dom['lab-intro'].querySelector=()=>new E();for(const id of ['match','gain','pan','interval'])dom[id+'-difficulty'].value='beginner';dom['match-source'].value='pink';dom['match-band'].value='0';
 const document={...new E(),getElementById:id=>dom[id],createElement:()=>new E(),createElementNS:()=>new E(),addEventListener(){}};
-const log=[],filters=[];const param=(v=0)=>({value:v,setValueAtTime(v){this.value=v},linearRampToValueAtTime(v){this.value=v},setTargetAtTime(v){this.value=v},cancelScheduledValues(){},cancelAndHoldAtTime(){}});
-class N{constructor(type){this.type=type;this.gain=param();this.Q=param(1);this.frequency=param(350);}connect(n){return n}disconnect(){}start(t){this.startTime=t;log.push(this)}stop(t){this.stopTime=t}getFrequencyResponse(f,m,p){for(let i=0;i<f.length;i++)m[i]=Math.pow(10,this.gain.value/20);}}
-class C{constructor(){this.sampleRate=48000;this.state='running';this.currentTime=1;this.destination=new N('destination')}createGain(){return new N('gain')}createOscillator(){return new N('osc')}createBiquadFilter(){const f=new N('filter');filters.push(f);return f}createBufferSource(){return new N('buffer')}createBuffer(ch,len){const data=new Float32Array(len);return{getChannelData:()=>data}}}
+const log=[],filters=[],panners=[];const param=(v=0)=>({value:v,setValueAtTime(v){this.value=v},linearRampToValueAtTime(v){this.value=v;this.peak=Math.max(this.peak||0,v)},setTargetAtTime(v){this.value=v},cancelScheduledValues(){},cancelAndHoldAtTime(){}});
+class N{constructor(type){this.type=type;this.gain=param();this.Q=param(1);this.frequency=param(350);}connect(n){this.connected=n;return n}disconnect(){}start(t){this.startTime=t;log.push(this)}stop(t){this.stopTime=t}getFrequencyResponse(f,m,p){for(let i=0;i<f.length;i++){const a=Math.pow(10,this.gain.value/40),r=f[i]/this.frequency.value,q=this.Q.value,base=(1-r*r)**2,b=(r/q)**2;m[i]=this.type==='peaking'?Math.sqrt((base+b*a*a)/(base+b/(a*a))):Math.pow(10,this.gain.value/20);}}}
+class C{constructor(){this.sampleRate=48000;this.state='running';this.currentTime=1;this.destination=new N('destination')}createGain(){return new N('gain')}createOscillator(){return new N('osc')}createBiquadFilter(){const f=new N('filter');filters.push(f);return f}createBufferSource(){return new N('buffer')}createStereoPanner(){const n=new N('panner');n.pan=param(0);panners.push(n);return n}createBuffer(ch,len){const data=new Float32Array(len);return{getChannelData:()=>data}}}
 const saved=new Map();let queue=[];function flush(){let work=queue;queue=[];for(const f of work)f(0)}
 const winEvents={};const env={document,window:{AudioContext:C,OfflineAudioContext:C,location:{hash:''},scrollTo(){},addEventListener(k,f){winEvents[k]=f;}},localStorage:{getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)},requestAnimationFrame:f=>(queue.push(f),queue.length),cancelAnimationFrame(){},matchMedia:()=>({matches:true}),performance:{now:()=>0},setTimeout:f=>f(),console,Float32Array,Math,Number,Error};
 vm.runInNewContext(js,env);flush();
@@ -39,4 +39,39 @@ for(let i=0;i<10;i++){
 }
 assert.equal(saved.get('pmc-ear-best-legendary'),'9');assert.equal(dom['legendary-controls'].hidden,true);
 dom.difficulty.value='advanced';await dom.difficulty.fire('change');assert.equal(dom['legendary-controls'].hidden,true);assert.equal(dom.answers.hidden,false);
-env.window.location.hash='#eq-playground';winEvents.hashchange();assert.equal(dom.quiz.hidden,true);assert.equal(dom.eq.hidden,false);await dom['play-eq'].fire('click');assert(dom['eq-state'].classList.contains('playing'));for(const src of ['white','harmonic','pink']){dom.source.value=src;await dom.source.fire('change');await Promise.resolve();}for(const type of ['highpass','lowpass','lowshelf','highshelf','peaking']){dom.filter.value=type;await dom.filter.fire('change');flush();assert(dom['eq-line'].getAttribute('d').startsWith('M'));}await dom.bypass.fire('click');assert.equal(dom.bypass.getAttribute('aria-checked'),'true');await dom['reset-eq'].fire('click');assert.equal(dom.bypass.getAttribute('aria-checked'),'false');env.window.location.hash='#lab-menu';winEvents.hashchange();assert.equal(dom.launcher.hidden,false);assert.equal(dom.eq.hidden,true);assert(!dom['eq-state'].classList.contains('playing'));console.log('PASS: HTML IDs, 40 randomized quiz questions including Legendary, all durations, scoring, persistence, source generation, filter switches, graph calls, bypass, reset, stop (mocked DOM and audio API).');})().catch(e=>{console.error(e);process.exitCode=1});
+env.window.location.hash='#eq-playground';winEvents.hashchange();assert.equal(dom.quiz.hidden,true);assert.equal(dom.eq.hidden,false);await dom['play-eq'].fire('click');assert(dom['eq-state'].classList.contains('playing'));for(const src of ['white','harmonic','pink']){dom.source.value=src;await dom.source.fire('change');await Promise.resolve();}for(const type of ['highpass','lowpass','lowshelf','highshelf','peaking']){dom.filter.value=type;await dom.filter.fire('change');flush();assert(dom['eq-line'].getAttribute('d').startsWith('M'));}await dom.bypass.fire('click');assert.equal(dom.bypass.getAttribute('aria-checked'),'true');await dom['reset-eq'].fire('click');assert.equal(dom.bypass.getAttribute('aria-checked'),'false');env.window.location.hash='#lab-menu';winEvents.hashchange();assert.equal(dom.launcher.hidden,false);assert.equal(dom.eq.hidden,true);assert(!dom['eq-state'].classList.contains('playing'));
+async function navigate(hash,section){env.window.location.hash=hash;winEvents.hashchange();assert.equal(dom[section].hidden,false);for(const id of ['quiz','eq','match','gain','pan','interval'])if(id!==section)assert.equal(dom[id].hidden,true);}
+await navigate('#eq-match','match');
+for(const mode of ['beginner','intermediate','advanced']){
+ dom['match-difficulty'].value=mode;await dom['match-difficulty'].fire('change');flush();assert.equal(dom['match-target-line'].style.display,'none');assert.equal(dom['match-submit'].disabled,true);
+ await dom['match-a'].fire('click');const n=mode==='advanced'?2:1;const refs=filters.slice(-2*n,-n).map(f=>({frequency:f.frequency.value,gain:f.gain.value,q:f.Q.value}));
+ await dom['match-b'].fire('click');assert.equal(dom['match-submit'].disabled,false);
+ for(let band=0;band<n;band++){dom['match-band'].value=String(band);await dom['match-band'].fire('change');for(const [i,k] of ['frequency','gain','q'].entries()){const input=dom['match-knobs'].children[i].input;input.value=String(refs[band][k]);await input.fire('change');}}
+ await dom['match-submit'].fire('click');assert.match(dom['match-feedback'].textContent,/100% similarity/);assert.equal(dom['match-target-line'].style.display,'inline');assert(dom['match-submit'].classList.contains('correct'));assert.equal(dom['match-score'].textContent,1);await dom['match-next'].fire('click');flush();assert.equal(dom['match-target-line'].style.display,'none');
+}
+dom['match-difficulty'].value='beginner';await dom['match-difficulty'].fire('change');await dom['match-a'].fire('click');await dom['match-b'].fire('click');await dom['match-submit'].fire('click');assert.match(dom['match-feedback'].textContent,/0% similarity/);assert(dom['match-submit'].classList.contains('wrong'));
+await navigate('#gain','gain');
+for(const mode of ['beginner','intermediate','advanced','legendary']){
+ dom['gain-difficulty'].value=mode;await dom['gain-difficulty'].fire('change');assert.equal(dom['gain-slider-wrap'].hidden,mode!=='legendary');
+ await dom['gain-a'].fire('click');const aPeak=log.at(-1).connected.gain.peak;assert.equal(dom['gain-submit'].disabled,true);await dom['gain-b'].fire('click');const bPeak=log.at(-1).connected.gain.peak;const difference=Math.round(200*Math.log10(bPeak/aPeak))/10;
+ if(mode==='legendary'){assert.equal(dom['gain-submit'].disabled,false);dom['gain-slider'].value=String(difference);await dom['gain-slider'].fire('input');await dom['gain-submit'].fire('click');assert.match(dom['gain-feedback'].textContent,/Correct!/);assert.match(dom['gain-feedback'].textContent,/Error:/);}
+ else{assert.equal(dom['gain-answers'].children.length,3);assert(!dom['gain-answers'].children[0].disabled);await dom['gain-answers'].children.find(b=>b.dataset.choice===(difference>0?'b':difference<0?'a':'same')).fire('click');assert.match(dom['gain-feedback'].textContent,/Correct!/);}
+ assert.equal(dom['gain-next'].disabled,false);
+}
+await navigate('#panning','pan');
+for(const mode of ['beginner','intermediate','advanced','legendary']){
+ dom['pan-difficulty'].value=mode;await dom['pan-difficulty'].fire('change');assert.equal(dom['pan-target'].style.display,'none');await dom['pan-play'].fire('click');const target=Math.round(panners.at(-1).pan.value*100);
+ dom['pan-slider'].value=String(target);await dom['pan-slider'].fire('input');await dom['pan-submit'].fire('click');assert.match(dom['pan-feedback'].textContent,/Correct!/);assert.equal(dom['pan-target'].style.display,'inline');assert.equal(dom['pan-score'].textContent,1);assert(dom['pan-submit'].classList.contains('correct'));
+}
+await navigate('#intervals','interval');
+for(const [mode,count] of [['beginner',3],['intermediate',4],['advanced',5],['legendary',6]]){
+ dom['interval-difficulty'].value=mode;await dom['interval-difficulty'].fire('change');let roundTargets=[];
+ for(let i=0;i<10;i++){
+  assert.equal(dom['interval-answers'].children.length,count);assert.equal(new Set(dom['interval-answers'].children.map(b=>b.dataset.choice)).size,count);
+  await dom['interval-play'].fire('click');const [first,second,both1,both2]=log.slice(-4);assert(first.startTime<second.startTime&&second.startTime<both1.startTime);assert.equal(both1.startTime,both2.startTime);assert.equal(first.frequency.value,both1.frequency.value);assert.equal(second.frequency.value,both2.frequency.value);
+  const semitones=Math.round(Math.abs(12*Math.log2(second.frequency.value/first.frequency.value)));roundTargets.push(semitones);const answer=dom['interval-answers'].children.find(b=>+b.dataset.choice===semitones);assert(answer);await answer.fire('click');assert.match(dom['interval-feedback'].textContent,/Correct!/);await dom['interval-next'].fire('click');
+ }assert.equal(saved.get('pmc-ear-best-interval-'+mode),'10');
+}
+env.window.location.hash='#lab-menu';winEvents.hashchange();assert.equal(dom.launcher.hidden,false);
+console.log('PASS: EQ match 3 modes, gain 4 modes, pan 4 modes, interval 40 rounds/questions and playback scheduling, six routes.');
+console.log('PASS: HTML IDs, 40 randomized quiz questions including Legendary, all durations, scoring, persistence, source generation, filter switches, graph calls, bypass, reset, stop (mocked DOM and audio API).');})().catch(e=>{console.error(e);process.exitCode=1});

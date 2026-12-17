@@ -7,10 +7,10 @@
 <title>Ear Training Lab | Peculiar Media Co.</title>
 <link rel="stylesheet" href="/styles.css?v=studio-mobile">
 <link rel="stylesheet" href="/site-header.css?v=menu-left">
-<link rel="stylesheet" href="./lab.css?v=sketch-controls-2">
+<link rel="stylesheet" href="./lab.css?v=instrument-launcher-3">
 <link rel="icon" type="image/png" sizes="192x192" href="/peculiar-media-favicon.png">
 <script src="/site-header.js" defer></script>
-<script src="./lab.js" defer></script>
+<script src="./lab.js?v=instrument-launcher-3" defer></script>
 </head>
 <body>
 <header class="site-header">
@@ -37,35 +37,30 @@
   </div>
 </header>
 <main class="lab container" id="lab">
-  <div class="lab-intro">
+  <div class="lab-intro" id="lab-intro">
     <div><p class="eyebrow">PECULIAR MEDIA CO. / FREE STUDIO TOOLS</p>
     <h1>EAR TRAINING<br>LAB<span>.</span></h1>
-    <p class="intro-copy">Trust your ears. Turn some knobs. See what happens.</p></div>
-    <svg class="schematic" viewBox="0 0 240 116" role="img" aria-label="Illustrated oscillator feeding an equalizer">
-      <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M10 56 L24 56 M74 56 L99 56 L99 27 L126 27 M99 56 L99 88 L126 88 M168 27 L193 27 L193 56 L229 56 M168 88 L193 88 L193 56"/>
-        <path d="M25 31 Q50 29 74 32 L75 80 L24 81 Z M31 56 Q40 36 49 56 T67 56"/>
-        <path d="M126 12 L168 13 L169 42 L125 43 Z M126 73 L168 72 L169 103 L125 102 Z"/>
-        <path d="M132 33 L141 21 L151 33 L162 20 M132 94 L141 82 L151 94 L162 81"/>
-        <circle cx="99" cy="56" r="2.7" fill="currentColor"/><circle cx="193" cy="56" r="2.7" fill="currentColor"/>
-        <path d="M229 56 L222 51 M229 56 L222 61"/>
-      </g>
-      <g fill="currentColor" font-family="monospace" font-size="10"><text x="25" y="95">OSC.</text><text x="125" y="9">FILTER</text><text x="202" y="46">OUT</text></g>
-    </svg>
+</div>
+
   </div>
-  <div class="lab-safety">
+  <div id="launcher" class="launcher" aria-label="Ear training applications">
+    <a class="launch-key ready-key" href="#frequency"><span class="key-face">Name that frequency</span><span class="key-status"><i aria-hidden="true"></i> READY</span></a>
+    <a class="launch-key ready-key" href="#eq-playground"><span class="key-face">EQ playground</span><span class="key-status"><i aria-hidden="true"></i> READY</span></a>
+    <button type="button" disabled class="launch-key"><span class="key-face">Match the EQ change</span><span class="key-status">COMING SOON</span></button>
+    <button type="button" disabled class="launch-key"><span class="key-face">Gain discrimination</span><span class="key-status">COMING SOON</span></button>
+    <button type="button" disabled class="launch-key"><span class="key-face">Stereo panning</span><span class="key-status">COMING SOON</span></button>
+    <button type="button" disabled class="launch-key"><span class="key-face">Frequency explorer</span><span class="key-status">COMING SOON</span></button>
+  </div>
+  <div id="back-bar" class="back-bar" hidden><a id="back-link" class="lab-btn" href="#lab-menu">← All applications</a></div>
+  <div class="lab-safety" id="lab-safety" hidden>
     <div><strong>Before you listen:</strong> Start with your device volume low. Headphones or capable speakers recommended. Never turn up quiet test tones excessively.</div>
     <label class="level-label">OUTPUT <input id="volume" type="range" min="0" max="100" value="30" aria-label="Lab output level"> <output id="volume-value" for="volume">30%</output></label>
     <button class="lab-btn stop" id="stop-all" type="button">■ STOP AUDIO</button>
   </div>
-  <div class="tool-nav" role="tablist" aria-label="Ear training tools">
-    <button type="button" role="tab" id="quiz-tab" aria-selected="true" aria-controls="quiz" tabindex="0"><span>01 /</span> Name that frequency</button>
-    <button type="button" role="tab" id="eq-tab" aria-selected="false" aria-controls="eq" tabindex="-1"><span>02 /</span> EQ playground</button>
-  </div>
   <p id="audio-error" role="alert" hidden></p>
   <noscript>Enable JavaScript to use the audio tools.</noscript>
-  <section id="quiz" class="instrument" role="tabpanel" aria-labelledby="quiz-tab">
-    <div class="instrument-head"><div><h2>Name that frequency.</h2><p>Listen to a sine wave and select its frequency.</p></div>
+  <section id="quiz" class="instrument" aria-labelledby="quiz-heading" hidden>
+    <div class="instrument-head"><div><h2 id="quiz-heading">Name that frequency.</h2><p>Listen to a sine wave and select its frequency.</p></div>
     <label class="setting">DIFFICULTY<select id="difficulty"><option value="beginner">Beginner · 3 sec</option><option value="intermediate">Intermediate · 2 sec</option><option value="advanced">Advanced · 1 sec</option></select></label></div>
     <div class="quiz-grid">
       <div class="scope-side">
@@ -90,8 +85,8 @@
       </div>
     </div>
   </section>
-  <section id="eq" class="instrument" role="tabpanel" aria-labelledby="eq-tab" hidden>
-    <div class="instrument-head"><div><h2>EQ playground.</h2><p>Shape a generated signal and hear what each control does.</p></div>
+  <section id="eq" class="instrument" aria-labelledby="eq-heading" hidden>
+    <div class="instrument-head"><div><h2 id="eq-heading">EQ playground.</h2><p>Shape a generated signal and hear what each control does.</p></div>
     <label class="setting">SOURCE<select id="source"><option value="pink">Pink noise</option><option value="white">White noise</option><option value="harmonic">Harmonic tone</option></select></label></div>
     <div class="eq-grid">
       <div class="scope-side eq-scope-side">
@@ -114,7 +109,7 @@
       </div>
     </div>
   </section>
-  <p class="lab-note">All audio is generated in your browser. No samples, accounts or downloads required. Synthetic sounds help train specific listening skills; they're not a substitute for listening to real mixes.</p>
+  <p class="lab-note" id="lab-note" hidden>All audio is generated in your browser. No samples, accounts or downloads required. Synthetic sounds help train specific listening skills; they're not a substitute for listening to real mixes.</p>
 </main>
 <footer><div class="container footer-inner"><span>© 2026 Peculiar Media Co.</span><span>Make music. Have fun. Share what works.</span></div></footer>
 </body></html>

@@ -81,14 +81,14 @@ function ratio(k,v){const c=configs[k];return c.log?Math.log(v/c.min)/Math.log(c
 function fromRatio(k,r){const c=configs[k];r=clamp(r,0,1);return c.log?c.min*Math.pow(c.max/c.min,r):c.min+(c.max-c.min)*r;}
 function display(k,v){return k==='frequency'?Math.round(v).toString():v.toFixed(k==='gain'?1:2);}
 function controlEnabled(k){const type=$('filter').value;return k==='frequency'||(k==='gain'?['peaking','lowshelf','highshelf'].includes(type):['peaking','lowpass','highpass'].includes(type));}
-function knobGraphic(){
- let ticks='',hatch='',ridges='';for(let j=0;j<11;j++){const a=(-135+j*27)*Math.PI/180;const sin=Math.sin(a),cos=Math.cos(a);ticks+='<path d="M'+(60+44*sin)+' '+(58-44*cos)+' l'+(6*sin+.35)+' '+(-6*cos)+'" stroke-width="'+(j%5===0?1.8:1)+'"/>';}
- for(let j=0;j<24;j++){const a=j*Math.PI/12; ridges+='<path d="M'+(60+31*Math.sin(a))+' '+(58-31*Math.cos(a))+' L'+(60+35*Math.sin(a)+.45)+' '+(58-35*Math.cos(a))+'" stroke-width=".85"/>';}
- for(let j=0;j<7;j++)hatch+='<path d="M'+(42+j*4)+' '+(76+j*.4)+' l-5 6" stroke-width=".7" opacity=".65"/>';
- return '<svg viewBox="0 0 120 119" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">'+ticks+'<path d="M25 49 C28 27 43 21 61 23 C83 20 96 41 95 59 C98 79 79 94 59 93 C39 95 22 78 25 49Z" stroke-width="1.9"/><path d="M30 52 C31 35 45 29 61 29 C79 28 90 43 89 59 C91 75 77 88 59 87 C42 88 30 74 30 52Z" stroke-width=".9"/>'+ridges+hatch+'<g class="needle"><path d="M59 33 L62 34 L61 50 L57 50Z" fill="currentColor" stroke-width=".8"/></g><path d="M21 103 l3 2 M96 105 l4 -2" stroke-width="1.1"/></g></svg>';
+function knobGraphic(k){
+ let ticks='',ridges='';
+ for(let j=0;j<=10;j++){const a=(-135+j*27)*Math.PI/180,s=Math.sin(a),c=Math.cos(a),r=j%5===0?46:48;ticks+='<path d="M'+(60+43*s)+' '+(58-43*c)+' L'+(60+r*s)+' '+(58-r*c)+'" stroke-width="'+(j%5===0?1.8:1.05)+'"/>';}
+ for(let j=0;j<36;j++){const a=j*Math.PI/18,s=Math.sin(a),c=Math.cos(a);ridges+='<path d="M'+(60+29*s)+' '+(58-29*c)+' L'+(60+35*s)+' '+(58-35*c)+'" stroke-width="1.8"/>';}
+ return '<svg viewBox="0 0 120 119" aria-hidden="true"><defs><linearGradient id="rim-'+k+'" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="var(--knob-rim-light)"/><stop offset=".45" stop-color="var(--knob-rim-mid)"/><stop offset="1" stop-color="var(--knob-rim-dark)"/></linearGradient><radialGradient id="face-'+k+'" cx=".32" cy=".25" r=".78"><stop stop-color="var(--knob-face-light)"/><stop offset=".78" stop-color="var(--knob-face-mid)"/><stop offset="1" stop-color="var(--knob-face-dark)"/></radialGradient></defs><g stroke="currentColor" fill="none" stroke-linecap="round">'+ticks+'</g><circle cx="60" cy="61" r="37" fill="#14130f" opacity=".25"/><circle cx="60" cy="58" r="36" fill="url(#rim-'+k+')" stroke="#1a1916" stroke-width="1.5"/><g class="needle"><g stroke="#121310" opacity=".8" stroke-linecap="round">'+ridges+'</g><circle cx="60" cy="58" r="29" fill="url(#face-'+k+')" stroke="#131411" stroke-width="1.3"/><circle cx="60" cy="58" r="26.8" fill="none" stroke="#e7ddc3" stroke-opacity=".18" stroke-width=".7"/><path d="M59.1 32 L60.9 32 L61.4 44 L58.6 44 Z" fill="var(--knob-pointer)" stroke="var(--knob-pointer)" stroke-width="1.3" stroke-linejoin="round"/></g></svg>';
 }
 for(const [k,c] of Object.entries(configs)){
- const wrapper=document.createElement('div');wrapper.className='knob-unit';wrapper.innerHTML='<label for="num-'+k+'">'+c.label+'</label><div class="knob" role="slider" tabindex="0" aria-label="'+(k==='q'?'Q bandwidth':k==='gain'?'Gain':'Frequency')+'" aria-valuemin="'+c.min+'" aria-valuemax="'+c.max+'">'+knobGraphic()+'</div><input class="knob-num" id="num-'+k+'" type="number" aria-label="'+c.label+' exact value" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" inputmode="decimal"><span class="unit">'+c.unit+'</span>';
+ const wrapper=document.createElement('div');wrapper.className='knob-unit';wrapper.innerHTML='<label for="num-'+k+'">'+c.label+'</label><div class="knob" role="slider" tabindex="0" aria-label="'+(k==='q'?'Q bandwidth':k==='gain'?'Gain':'Frequency')+'" aria-valuemin="'+c.min+'" aria-valuemax="'+c.max+'">'+knobGraphic(k)+'</div><input class="knob-num" id="num-'+k+'" type="number" aria-label="'+c.label+' exact value" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" inputmode="decimal"><span class="unit">'+c.unit+'</span>';
  $('knob-bank').append(wrapper);const knob=wrapper.querySelector('.knob'),input=wrapper.querySelector('input'),needle=wrapper.querySelector('.needle');knobs[k]={knob,input,needle};
  let drag=null;
  knob.addEventListener('pointerdown',e=>{if(!controlEnabled(k)||e.button!==0)return;e.preventDefault();knob.focus();knob.setPointerCapture(e.pointerId);drag={id:e.pointerId,y:e.clientY,r:ratio(k,values[k])};});
@@ -144,7 +144,17 @@ $('filter').addEventListener('change',()=>{syncKnobs();updateEQ();});$('source')
 $('bypass').addEventListener('click',()=>{bypassed=!bypassed;updateEQ();});
 $('reset-eq').addEventListener('click',()=>{values={frequency:500,gain:0,q:1.4};$('filter').value='peaking';bypassed=false;syncKnobs();updateEQ();});
 $('play-eq').addEventListener('click',playEQ);syncKnobs();updateEQ();
-const tabs=[$('quiz-tab'),$('eq-tab')];
-function switchTab(target){stop();tabs.forEach(t=>{const on=t===target;t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;$(t.getAttribute('aria-controls')).hidden=!on;});}
-tabs.forEach(t=>{t.addEventListener('click',()=>switchTab(t));t.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const target=e.key==='Home'?tabs[0]:e.key==='End'?tabs[1]:tabs[1-tabs.indexOf(t)];switchTab(target);target.focus();}});});
+// A hash-addressable application launcher; keep the running tools in one document.
+const routes={'#frequency':'quiz','#eq-playground':'eq'};
+function showRoute(moveFocus=false){
+ stop();
+ const target=routes[window.location.hash]||null;
+ $('launcher').hidden=!!target;$('lab-intro').hidden=!!target;
+ $('back-bar').hidden=!target;$('lab-safety').hidden=!target;$('lab-note').hidden=!target;
+ $('quiz').hidden=target!=='quiz';$('eq').hidden=target!=='eq';
+ if(moveFocus){window.scrollTo(0,0);if(target)$('back-link').focus({preventScroll:true});else $('lab-intro').querySelector('h1').focus?.({preventScroll:true});}
+}
+$('lab-intro').querySelector('h1').setAttribute('tabindex','-1');
+window.addEventListener('hashchange',()=>showRoute(true));
+showRoute();
 })();

@@ -29,11 +29,12 @@ for(let i=0;i<10;i++){
  await dom['play-tone'].fire('click');const osc=log.at(-1),target=osc.frequency.value;
  assert(Math.abs(osc.stopTime-osc.startTime-.5)<.01);assert(target>=60&&target<=8000);assert(!unique.has(target));unique.add(target);
  assert.equal(dom['legendary-submit'].disabled,false);
- const guess=i===0?(target<1000?8000:60):target;
+ assert.equal(dom['legendary-submit'].textContent,'SUBMIT ANSWER');assert(!dom['legendary-submit'].classList.contains('correct'));assert(!dom['legendary-submit'].classList.contains('wrong'));
+ const guess=i===0?target*(target<1000?1.2:.8):i===1?target*(target<1000?1.12:.88):target;
  dom['legendary-slider'].value=String(Math.round(Math.log(guess/60)/Math.log(8000/60)*1000));
  await dom['legendary-slider'].fire('input');assert.match(dom['legendary-value'].textContent,/Hz/);
  await dom['legendary-submit'].fire('click');
- assert.match(dom.feedback.textContent,i===0?/Not quite\./:/Correct!/);assert.match(dom.feedback.textContent,/Target:/);assert.equal(dom['legendary-submit'].disabled,true);
+ assert.match(dom.feedback.textContent,i===0?/Not quite\./:/Correct!/);assert.match(dom.feedback.textContent,/Target:/);assert.equal(dom['legendary-submit'].disabled,true);assert(dom['legendary-submit'].classList.contains(i===0?'wrong':'correct'));assert.equal(dom['legendary-submit'].textContent,i===0?'✕ INCORRECT':'✓ CORRECT');assert(dom.feedback.classList.contains('legendary-result'));
  await dom.next.fire('click');
 }
 assert.equal(saved.get('pmc-ear-best-legendary'),'9');assert.equal(dom['legendary-controls'].hidden,true);
